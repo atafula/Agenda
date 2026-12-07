@@ -416,6 +416,52 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:0 6px;border-
 .g-top .gstrip{margin-bottom:0}.gtl{margin-top:20px}
 </style>
 <style>@media(min-width:960px){:root[data-style=glass] .i-menu{display:grid}:root[data-style=glass] .i-dots{display:none}}</style>
+<style>
+/* Cristal claro: blanco, suave y poco saturado */
+:root[data-style=glass]{color-scheme:light;
+ --glass-bg:radial-gradient(55% 40% at 92% 4%,rgba(255,198,226,.55),transparent 70%),radial-gradient(60% 45% at 2% 22%,rgba(200,186,255,.5),transparent 70%),linear-gradient(165deg,#F8F6FF 0%,#F0F0FC 45%,#E8EDFA 100%);
+ --bg:transparent;--side:transparent;--surface:rgba(255,255,255,.72);--s2:rgba(255,255,255,.62);--s3:rgba(70,55,150,.1);--ink:#1E1A44;--ink2:#3A3665;--muted:#625E8A;--line:rgba(70,55,150,.2);--line2:rgba(70,55,150,.1);
+ --accent:#5444D0;--acc-t:#4636B8;--accent-soft:rgba(84,68,208,.12);--accent-ink:#FFFFFF;--now:#E5484D;--bad:#D93025;--weekend:transparent;--scrim:rgba(30,26,68,.35);--focus:#4636B8;--hdr:transparent;--btnbg:rgba(255,255,255,.72);--fab-bg:#5444D0;--fab-ink:#fff;
+ --shadow:0 6px 20px rgba(70,55,150,.14),inset 0 0 0 1px rgba(255,255,255,.9);--shadow2:0 14px 40px rgba(70,55,150,.22)}
+:root[data-style=glass] body{background:var(--glass-bg) fixed}
+:root[data-style=glass] body::before{background:radial-gradient(circle at 22% 30%,rgba(255,190,225,.4),transparent 34%),radial-gradient(circle at 80% 72%,rgba(170,200,255,.4),transparent 38%),radial-gradient(circle at 60% 10%,rgba(215,190,255,.4),transparent 30%)}
+:root[data-style=glass] .k{background:rgba(255,255,255,.78);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 4px 0 0 var(--k),0 4px 14px rgba(70,55,150,.12)}
+:root[data-style=glass] .ghost{background:var(--accent);color:#fff}
+:root[data-style=glass] .wk-top{background:rgba(250,249,255,.78)}
+:root[data-style=glass] .sheet{background:rgba(250,249,255,.88)}:root[data-style=glass] .sheet.page{background:var(--glass-bg) fixed}
+:root[data-style=glass] .sh-foot{background:rgba(250,249,255,.97)}:root[data-style=glass] .cf{background:rgba(250,249,255,.97)}
+:root[data-style=glass] .toast{background:#2A2550;color:#fff}
+:root[data-style=glass] .pg-bar{background:rgba(250,249,255,.78)}:root[data-style=glass] .sheet.page .st-nav{background:rgba(250,249,255,.7)}
+:root[data-style=glass] .newbtn{background:rgba(255,255,255,.8);color:var(--ink);box-shadow:var(--shadow)}:root[data-style=glass] .newbtn svg{color:var(--accent)}
+:root[data-style=glass] .vsel{background:rgba(255,255,255,.75);color:var(--ink);border-color:var(--line)}:root[data-style=glass] option{color:#222}
+:root[data-style=glass] .seg button[aria-pressed=true]{background:#fff;color:var(--acc-t);box-shadow:0 1px 6px rgba(70,55,150,.18)}
+:root[data-style=glass] .logo,:root[data-style=glass] .brand{color:var(--accent)}:root[data-style=glass] .brand{color:var(--ink2)}
+:root[data-style=glass] .sw{background:rgba(70,55,150,.12)}:root[data-style=glass] .sw:checked{background:var(--accent)}
+:root[data-style=glass] .inp,:root[data-style=glass] textarea.inp{background:rgba(255,255,255,.75);border-color:var(--line)}
+:root[data-style=glass] .gstrip button{background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 2px 8px rgba(70,55,150,.08);color:var(--ink2)}
+:root[data-style=glass] .gstrip b{color:var(--ink)}:root[data-style=glass] .gstrip button:hover{background:rgba(255,255,255,.9)}
+:root[data-style=glass] .gstrip .is-today{box-shadow:inset 0 0 0 2px var(--accent),0 2px 8px rgba(70,55,150,.08)}
+:root[data-style=glass] .gstrip [aria-pressed=true]{background:#fff;box-shadow:0 10px 24px rgba(70,55,150,.2),inset 0 0 0 1px rgba(255,255,255,1);color:var(--ink)}
+:root[data-style=glass] .gstrip [aria-pressed=true].is-today{box-shadow:0 10px 24px rgba(70,55,150,.2),inset 0 0 0 2px var(--accent)}
+:root[data-style=glass] .gcol{background-image:repeating-linear-gradient(to bottom,rgba(70,55,150,.12) 0,rgba(70,55,150,.12) 1px,transparent 1px,transparent var(--pxd))}
+:root[data-style=glass] .gcard{background:rgba(255,255,255,.8);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,1),0 10px 28px rgba(70,55,150,.14)}
+:root[data-style=glass] .gcard:hover{box-shadow:inset 0 0 0 1px #fff,0 16px 34px rgba(70,55,150,.22)}
+:root[data-style=glass] .gc-ck::before{box-shadow:inset 0 0 0 2px rgba(70,55,150,.4)}:root[data-style=glass] .gc-ck:hover::before{background:rgba(70,55,150,.08)}
+:root[data-style=glass] .gc-ck[aria-checked=true]::before{background:var(--k);box-shadow:none}
+:root[data-style=glass] .gc-bar{box-shadow:0 0 10px color-mix(in srgb,var(--k) 55%,transparent)}
+:root[data-style=glass] .gc-t em{color:#3D5BD0}:root[data-style=glass] .gc-t em u{color:#0C8A5E}:root[data-style=glass] .gc-t small{color:var(--ink2)}
+:root[data-style=glass] .g-now span{background:var(--now);color:#fff;backdrop-filter:none}:root[data-style=glass] .g-now i{background:var(--now);box-shadow:0 0 10px rgba(229,72,77,.5)}:root[data-style=glass] .g-now i::before{background:var(--now)}
+:root[data-style=glass] .g-top{background:rgba(255,255,255,.74);box-shadow:0 10px 28px rgba(70,55,150,.12)}
+:root[data-style=glass] .wk-h.is-today b,:root[data-style=glass] .mo-c.is-today .mo-n{color:#fff}
+@media(max-width:959px){
+ :root[data-style=glass] .top .ib,:root[data-style=glass] .today{background:rgba(255,255,255,.75);box-shadow:var(--shadow);color:var(--ink)}
+ :root[data-style=glass] .tl{background:rgba(255,255,255,.75);box-shadow:var(--shadow)}
+ :root[data-style=glass] .gnew{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(84,68,208,.35)}
+ :root[data-style=glass] .side{background:rgba(250,249,255,.96)}
+ :root[data-style=glass] .gnav{background:rgba(255,255,255,.78);box-shadow:var(--shadow2)}
+ .gnav button[aria-current=page]{background:var(--accent);color:#fff}
+}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -533,7 +579,7 @@ function nextOcc(e){if(!e.repeat||e.repeat==='none')return e.date;let d=parse(e.
 function setCursor(d){cursor=new Date(d.getFullYear(),d.getMonth(),d.getDate());miniMonth=new Date(cursor.getFullYear(),cursor.getMonth(),1)}
 function setView(v){view=v;try{localStorage.setItem(VKEY,v)}catch(e){}needScroll=true;render(true)}
 function applyPrefs(){const s=db.settings,r=document.documentElement;
- r.style.colorScheme=s.style==='glass'?'dark':(s.theme==='auto'?'':s.theme);r.setAttribute('data-style',s.style);r.style.setProperty('--fz',s.fontScale*100+'%');
+ r.style.colorScheme=s.style==='glass'?'light':(s.theme==='auto'?'':s.theme);r.setAttribute('data-style',s.style);r.style.setProperty('--fz',s.fontScale*100+'%');
  s.contrast?r.setAttribute('data-contrast','high'):r.removeAttribute('data-contrast');s.motion?r.setAttribute('data-motion','reduce'):r.removeAttribute('data-motion');
  PX=Math.round(48*s.fontScale)}
 let liveT;function announce(m){const l=$('#live');clearTimeout(liveT);l.textContent='';liveT=setTimeout(()=>{l.textContent=m},60)}
@@ -544,7 +590,7 @@ let quiet=false,enT;function enter(){const v=$('#view');v.classList.add('enter')
 function render(say){if(say&&!quiet)enter();renderHeader();renderSide();renderView();document.title=pageName()+' · Agenda';if(say)announce(pageName())}
 function renderHeader(){
  const ref=view==='week'?startOfWeek(cursor):cursor;
- $('#tm').textContent=cap(MONTHS[ref.getMonth()]);$('#ty').textContent=' de '+ref.getFullYear();$('#ty').classList.toggle('only-wide',ref.getFullYear()===todayD().getFullYear());$('#tdNum').textContent=todayD().getDate();$('#sub').textContent='Semana '+isoWeek(ref);$('#viewSel').value=view;
+ $('#tm').textContent=cap(MONTHS[ref.getMonth()]);$('#ty').textContent=' de '+ref.getFullYear();$('#ty').classList.toggle('only-wide',ref.getFullYear()===todayD().getFullYear());$('#tdNum').textContent=todayD().getDate();$('#sub').textContent='';$('#viewSel').value=view;
  document.querySelectorAll('[data-view]').forEach(b=>{const on=b.dataset.view===view;if(b.closest('.dnav,.gnav')){on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}else b.setAttribute('aria-pressed',on)});
  const u=view==='month'?'mes':view==='week'?'semana':'día';
  $('#prev').setAttribute('aria-label',cap(u)+' anterior');$('#next').setAttribute('aria-label',cap(u)+' siguiente');

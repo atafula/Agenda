@@ -419,48 +419,81 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:0 6px;border-
 <style>
 /* Cristal claro: blanco, suave y poco saturado */
 :root[data-style=glass]{color-scheme:light;
- --glass-bg:radial-gradient(55% 40% at 92% 4%,rgba(255,198,226,.55),transparent 70%),radial-gradient(60% 45% at 2% 22%,rgba(200,186,255,.5),transparent 70%),linear-gradient(165deg,#F8F6FF 0%,#F0F0FC 45%,#E8EDFA 100%);
- --bg:transparent;--side:transparent;--surface:rgba(255,255,255,.72);--s2:rgba(255,255,255,.62);--s3:rgba(70,55,150,.1);--ink:#1E1A44;--ink2:#3A3665;--muted:#625E8A;--line:rgba(70,55,150,.2);--line2:rgba(70,55,150,.1);
- --accent:#5444D0;--acc-t:#4636B8;--accent-soft:rgba(84,68,208,.12);--accent-ink:#FFFFFF;--now:#E5484D;--bad:#D93025;--weekend:transparent;--scrim:rgba(30,26,68,.35);--focus:#4636B8;--hdr:transparent;--btnbg:rgba(255,255,255,.72);--fab-bg:#5444D0;--fab-ink:#fff;
- --shadow:0 6px 20px rgba(70,55,150,.14),inset 0 0 0 1px rgba(255,255,255,.9);--shadow2:0 14px 40px rgba(70,55,150,.22)}
+ --glass-bg:radial-gradient(55% 40% at 92% 4%,rgba(186,224,255,.65),transparent 70%),radial-gradient(60% 45% at 2% 22%,rgba(205,232,255,.6),transparent 70%),linear-gradient(165deg,#F6FAFF 0%,#EAF3FE 45%,#DCEBFB 100%);
+ --bg:transparent;--side:transparent;--surface:rgba(255,255,255,.72);--s2:rgba(255,255,255,.62);--s3:rgba(40,90,170,.1);--ink:#14284B;--ink2:#2B4168;--muted:#53668A;--line:rgba(40,90,170,.2);--line2:rgba(40,90,170,.1);
+ --accent:#2A6DE0;--acc-t:#1F5BC4;--accent-soft:rgba(42,109,224,.12);--accent-ink:#FFFFFF;--now:#E5484D;--bad:#D93025;--weekend:transparent;--scrim:rgba(20,40,75,.35);--focus:#1F5BC4;--hdr:transparent;--btnbg:rgba(255,255,255,.72);--fab-bg:#2A6DE0;--fab-ink:#fff;
+ --shadow:0 6px 20px rgba(40,90,170,.14),inset 0 0 0 1px rgba(255,255,255,.9);--shadow2:0 14px 40px rgba(40,90,170,.22)}
 :root[data-style=glass] body{background:var(--glass-bg) fixed}
-:root[data-style=glass] body::before{background:radial-gradient(circle at 22% 30%,rgba(255,190,225,.4),transparent 34%),radial-gradient(circle at 80% 72%,rgba(170,200,255,.4),transparent 38%),radial-gradient(circle at 60% 10%,rgba(215,190,255,.4),transparent 30%)}
-:root[data-style=glass] .k{background:rgba(255,255,255,.78);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 4px 0 0 var(--k),0 4px 14px rgba(70,55,150,.12)}
+:root[data-style=glass] body::before{background:radial-gradient(circle at 22% 30%,rgba(165,214,255,.5),transparent 34%),radial-gradient(circle at 80% 72%,rgba(140,196,255,.45),transparent 38%),radial-gradient(circle at 60% 10%,rgba(185,236,255,.5),transparent 30%)}
+:root[data-style=glass] .k{background:rgba(255,255,255,.78);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 4px 0 0 var(--k),0 4px 14px rgba(40,90,170,.12)}
 :root[data-style=glass] .ghost{background:var(--accent);color:#fff}
-:root[data-style=glass] .wk-top{background:rgba(250,249,255,.78)}
-:root[data-style=glass] .sheet{background:rgba(250,249,255,.88)}:root[data-style=glass] .sheet.page{background:var(--glass-bg) fixed}
-:root[data-style=glass] .sh-foot{background:rgba(250,249,255,.97)}:root[data-style=glass] .cf{background:rgba(250,249,255,.97)}
-:root[data-style=glass] .toast{background:#2A2550;color:#fff}
-:root[data-style=glass] .pg-bar{background:rgba(250,249,255,.78)}:root[data-style=glass] .sheet.page .st-nav{background:rgba(250,249,255,.7)}
+:root[data-style=glass] .wk-top{background:rgba(246,251,255,.78)}
+:root[data-style=glass] .sheet{background:rgba(246,251,255,.88)}:root[data-style=glass] .sheet.page{background:var(--glass-bg) fixed}
+:root[data-style=glass] .sh-foot{background:rgba(246,251,255,.97)}:root[data-style=glass] .cf{background:rgba(246,251,255,.97)}
+:root[data-style=glass] .toast{background:#14284B;color:#fff}
+:root[data-style=glass] .pg-bar{background:rgba(246,251,255,.78)}:root[data-style=glass] .sheet.page .st-nav{background:rgba(246,251,255,.7)}
 :root[data-style=glass] .newbtn{background:rgba(255,255,255,.8);color:var(--ink);box-shadow:var(--shadow)}:root[data-style=glass] .newbtn svg{color:var(--accent)}
 :root[data-style=glass] .vsel{background:rgba(255,255,255,.75);color:var(--ink);border-color:var(--line)}:root[data-style=glass] option{color:#222}
-:root[data-style=glass] .seg button[aria-pressed=true]{background:#fff;color:var(--acc-t);box-shadow:0 1px 6px rgba(70,55,150,.18)}
+:root[data-style=glass] .seg button[aria-pressed=true]{background:#fff;color:var(--acc-t);box-shadow:0 1px 6px rgba(40,90,170,.18)}
 :root[data-style=glass] .logo,:root[data-style=glass] .brand{color:var(--accent)}:root[data-style=glass] .brand{color:var(--ink2)}
-:root[data-style=glass] .sw{background:rgba(70,55,150,.12)}:root[data-style=glass] .sw:checked{background:var(--accent)}
+:root[data-style=glass] .sw{background:rgba(40,90,170,.12)}:root[data-style=glass] .sw:checked{background:var(--accent)}
 :root[data-style=glass] .inp,:root[data-style=glass] textarea.inp{background:rgba(255,255,255,.75);border-color:var(--line)}
-:root[data-style=glass] .gstrip button{background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 2px 8px rgba(70,55,150,.08);color:var(--ink2)}
+:root[data-style=glass] .gstrip button{background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 2px 8px rgba(40,90,170,.08);color:var(--ink2)}
 :root[data-style=glass] .gstrip b{color:var(--ink)}:root[data-style=glass] .gstrip button:hover{background:rgba(255,255,255,.9)}
-:root[data-style=glass] .gstrip .is-today{box-shadow:inset 0 0 0 2px var(--accent),0 2px 8px rgba(70,55,150,.08)}
-:root[data-style=glass] .gstrip [aria-pressed=true]{background:#fff;box-shadow:0 10px 24px rgba(70,55,150,.2),inset 0 0 0 1px rgba(255,255,255,1);color:var(--ink)}
-:root[data-style=glass] .gstrip [aria-pressed=true].is-today{box-shadow:0 10px 24px rgba(70,55,150,.2),inset 0 0 0 2px var(--accent)}
-:root[data-style=glass] .gcol{background-image:repeating-linear-gradient(to bottom,rgba(70,55,150,.12) 0,rgba(70,55,150,.12) 1px,transparent 1px,transparent var(--pxd))}
-:root[data-style=glass] .gcard{background:rgba(255,255,255,.8);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,1),0 10px 28px rgba(70,55,150,.14)}
-:root[data-style=glass] .gcard:hover{box-shadow:inset 0 0 0 1px #fff,0 16px 34px rgba(70,55,150,.22)}
-:root[data-style=glass] .gc-ck::before{box-shadow:inset 0 0 0 2px rgba(70,55,150,.4)}:root[data-style=glass] .gc-ck:hover::before{background:rgba(70,55,150,.08)}
+:root[data-style=glass] .gstrip .is-today{box-shadow:inset 0 0 0 2px var(--accent),0 2px 8px rgba(40,90,170,.08)}
+:root[data-style=glass] .gstrip [aria-pressed=true]{background:#fff;box-shadow:0 10px 24px rgba(40,90,170,.2),inset 0 0 0 1px rgba(255,255,255,1);color:var(--ink)}
+:root[data-style=glass] .gstrip [aria-pressed=true].is-today{box-shadow:0 10px 24px rgba(40,90,170,.2),inset 0 0 0 2px var(--accent)}
+:root[data-style=glass] .gcol{background-image:repeating-linear-gradient(to bottom,rgba(40,90,170,.12) 0,rgba(40,90,170,.12) 1px,transparent 1px,transparent var(--pxd))}
+:root[data-style=glass] .gcard{background:rgba(255,255,255,.8);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,1),0 10px 28px rgba(40,90,170,.14)}
+:root[data-style=glass] .gcard:hover{box-shadow:inset 0 0 0 1px #fff,0 16px 34px rgba(40,90,170,.22)}
+:root[data-style=glass] .gc-ck::before{box-shadow:inset 0 0 0 2px rgba(40,90,170,.4)}:root[data-style=glass] .gc-ck:hover::before{background:rgba(40,90,170,.08)}
 :root[data-style=glass] .gc-ck[aria-checked=true]::before{background:var(--k);box-shadow:none}
 :root[data-style=glass] .gc-bar{box-shadow:0 0 10px color-mix(in srgb,var(--k) 55%,transparent)}
 :root[data-style=glass] .gc-t em{color:#3D5BD0}:root[data-style=glass] .gc-t em u{color:#0C8A5E}:root[data-style=glass] .gc-t small{color:var(--ink2)}
 :root[data-style=glass] .g-now span{background:var(--now);color:#fff;backdrop-filter:none}:root[data-style=glass] .g-now i{background:var(--now);box-shadow:0 0 10px rgba(229,72,77,.5)}:root[data-style=glass] .g-now i::before{background:var(--now)}
-:root[data-style=glass] .g-top{background:rgba(255,255,255,.74);box-shadow:0 10px 28px rgba(70,55,150,.12)}
+:root[data-style=glass] .g-top{background:rgba(255,255,255,.74);box-shadow:0 10px 28px rgba(40,90,170,.12)}
 :root[data-style=glass] .wk-h.is-today b,:root[data-style=glass] .mo-c.is-today .mo-n{color:#fff}
 @media(max-width:959px){
  :root[data-style=glass] .top .ib,:root[data-style=glass] .today{background:rgba(255,255,255,.75);box-shadow:var(--shadow);color:var(--ink)}
  :root[data-style=glass] .tl{background:rgba(255,255,255,.75);box-shadow:var(--shadow)}
- :root[data-style=glass] .gnew{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(84,68,208,.35)}
- :root[data-style=glass] .side{background:rgba(250,249,255,.96)}
+ :root[data-style=glass] .gnew{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(42,109,224,.35)}
+ :root[data-style=glass] .side{background:rgba(246,251,255,.96)}
  :root[data-style=glass] .gnav{background:rgba(255,255,255,.78);box-shadow:var(--shadow2)}
  .gnav button[aria-current=page]{background:var(--accent);color:#fff}
 }
+</style>
+<style>
+/* Cristal azul: semana, mes y barra lateral al estilo de la vista Día */
+:root[data-style=glass] .wk-top{border-bottom:0;box-shadow:0 8px 24px rgba(40,90,170,.1)}
+:root[data-style=glass] .wk-h{margin:4px 3px 6px;border-left:0;border-radius:24px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95);padding:8px 0 6px;transition:background-color .2s,transform .25s cubic-bezier(.3,1.4,.5,1)}
+:root[data-style=glass] .wk-h:hover{background:#fff;transform:translateY(-2px)}:root[data-style=glass] .wk-h.is-today{background:#fff;box-shadow:inset 0 0 0 2px var(--accent)}
+:root[data-style=glass] .wk-h.is-today b{background:var(--accent)}:root[data-style=glass] .wk-h:hover b{background:transparent}:root[data-style=glass] .wk-h.is-today:hover b{background:var(--accent)}
+:root[data-style=glass] .wk-ad{border-left:0}:root[data-style=glass] .wk-allg{color:var(--muted)}
+:root[data-style=glass] .wk-col{border-left:1px solid rgba(40,90,170,.08);background-image:repeating-linear-gradient(to bottom,rgba(40,90,170,.1) 0,rgba(40,90,170,.1) 1px,transparent 1px,transparent var(--px))}
+:root[data-style=glass] .ev{border-radius:14px;padding:6px 10px 6px 12px;box-shadow:inset 0 0 0 1px #fff,inset 4px 0 0 var(--k),0 8px 20px rgba(40,90,170,.14);transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .2s,filter .15s}
+:root[data-style=glass] .ev:hover{transform:translateY(-2px);filter:none;box-shadow:inset 0 0 0 1px #fff,inset 4px 0 0 var(--k),0 14px 28px rgba(40,90,170,.22)}
+:root[data-style=glass] .ev b{font-weight:700}
+:root[data-style=glass] .chip{border-radius:12px}
+:root[data-style=glass] .now{background:var(--now);box-shadow:0 0 10px rgba(229,72,77,.5)}
+:root[data-style=glass] .mo-g{gap:0}
+@media(min-width:960px){
+ :root[data-style=glass] .mo-g{gap:8px;padding:10px 14px 14px;border-top:0}:root[data-style=glass] .mo-wd{padding:0 14px;border:0}:root[data-style=glass] .mo-wd div{padding-left:10px;color:var(--muted)}
+ :root[data-style=glass] .mo-c{border:0;border-radius:20px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95);padding:8px;transition:background-color .2s,transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .2s}
+ :root[data-style=glass] .mo-c:hover{background:#fff;transform:translateY(-2px);box-shadow:0 10px 24px rgba(40,90,170,.16)}
+ :root[data-style=glass] .mo-c.out{background:rgba(255,255,255,.28);box-shadow:none}
+ :root[data-style=glass] .mo-n{align-self:flex-start;font-size:.875rem}
+ :root[data-style=glass] .mo-chips .chip{border-radius:10px}
+ :root[data-style=glass] .side section{background:rgba(255,255,255,.58);border-radius:24px;padding:14px 12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 8px 24px rgba(40,90,170,.08)}
+ :root[data-style=glass] .top{border-bottom:0}
+ :root[data-style=glass] .brand,:root[data-style=glass] .tl h1{color:var(--ink)}
+}
+@media(max-width:959px){
+ :root[data-style=glass] .mo-c.is-sel:not(.is-today) .mo-n{background:#fff;box-shadow:0 4px 12px rgba(40,90,170,.2)}
+ :root[data-style=glass] .mo-list{border-top:0}
+ :root[data-style=glass] .wk-h{margin:2px 1px 4px;border-radius:20px}
+}
+:root[data-style=glass] .set-card{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.95);border-radius:20px;box-shadow:0 6px 20px rgba(40,90,170,.08)}
+:root[data-style=glass] .dt-hero{background:rgba(255,255,255,.85)}
 </style>
 <script>
 {

@@ -302,6 +302,14 @@ async def t_dos_dias_seguidos_tambien_tira_pero_uno_solo_no(b):
     d = fx([ev('1', 'Yoga', '2026-12-07', '18:00', '19:00'), ev('2', 'Yoga', '2026-12-08', '18:00', '19:00'), ev('3', 'Solo', '2026-12-10', '18:00', '19:00')]); p = await new_page(b, d)
     eq(await p.eval_on_selector_all('.wk-span .ev', 'e=>e.length'), 1, 'tira de 2'); eq(await p.eval_on_selector_all('.wk-col .ev', 'e=>e.length'), 1, 'suelto')
 
+@test
+async def t_columnas_alineadas_con_la_cabecera_con_tiras(b):
+    d = fx([ev(str(i), 'Comida', f'2026-12-{7+i:02d}', '13:00', '15:00') for i in range(5)] + [ev('x', 'Otro', '2026-12-12', '10:00', '11:00')])
+    for st in ['glass', 'classic']:
+        p = await new_page(b, {**d, 'settings': {'style': st}}); r = await p.evaluate("(()=>{const h=[...document.querySelectorAll('.wk-h')].map(e=>Math.round(e.getBoundingClientRect().left)),c=[...document.querySelectorAll('.wk-col')].map(e=>Math.round(e.getBoundingClientRect().left));return [h,c]})()")
+        ok(len(r[1]) == 7 and all(abs(a - b2) <= 6 for a, b2 in zip(r[0], r[1])), f'{st}: {r}')
+        ok(await p.eval_on_selector('.wk-col[data-date="2026-12-12"] .ev', 'e=>e.getBoundingClientRect().left') > r[1][5] - 2, 'evento en su columna')
+
 # ---------- Ubicación ----------
 @test
 async def t_ubicacion_autorrelleno_al_pulsar(b):

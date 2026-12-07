@@ -797,8 +797,8 @@ function weekGrid(){
   let inner=layout(evs.filter(e=>!e.allDay&&!hid[di].has(e.id))).map(it=>{const e=it.e,hg=Math.max((it.en-it.s)*PX/60-2,20);
    return `<button class="ev k" style="--k:${colOf(e)};--kt:${kt(colOf(e))};top:${it.s*PX/60+1}px;height:${hg}px;left:calc(${it.col*100/it.n}% + 2px);width:calc(${100/it.n}% - 4px)" data-ev="${esc(e.id)}" data-date="${ds}" aria-label="${esc(evLabel(e,ds))}"><b>${esc(e.title)}</b>${hg>=40?`<small class="num">${e.start} – ${e.end}</small>`:''}</button>`}).join('');
   if(ds===td)inner+=`<div class="now" style="top:${nowMin()*PX/60}px" aria-hidden="true"></div>`;
-  cols+=`<div class="wk-col ${wd(d)>=5?'we':''}" data-date="${ds}" role="group" aria-label="${longDate(d)}, ${evs.length?evs.length+(evs.length===1?' evento':' eventos'):'sin eventos'}">${inner}</div>`}
- return `<div class="wk ${d3?'d3':''}" style="--n:${days.length};--px:${PX}px"><div class="wk-top"><div class="wk-row">${head}</div><div class="wk-row">${ad}</div></div><div class="wk-row wk-body"><div class="wk-gut num" aria-hidden="true">${gut}</div>${cols}${spans}</div></div>`;
+  cols+=`<div class="wk-col ${wd(d)>=5?'we':''}" style="grid-column:${di+2};grid-row:1" data-date="${ds}" role="group" aria-label="${longDate(d)}, ${evs.length?evs.length+(evs.length===1?' evento':' eventos'):'sin eventos'}">${inner}</div>`}
+ return `<div class="wk ${d3?'d3':''}" style="--n:${days.length};--px:${PX}px"><div class="wk-top"><div class="wk-row">${head}</div><div class="wk-row">${ad}</div></div><div class="wk-row wk-body"><div class="wk-gut num" style="grid-column:1;grid-row:1" aria-hidden="true">${gut}</div>${cols}${spans}</div></div>`;
 }
 function monthHTML(){
  const y=cursor.getFullYear(),m=cursor.getMonth(),first=new Date(y,m,1),gs=startOfWeek(first),weeks=Math.ceil((wd(first)+new Date(y,m+1,0).getDate())/7),td=ymd(todayD()),sel=ymd(cursor);let g='';

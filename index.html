@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
+<script src="firebase-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -295,10 +296,25 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:0 6px;border-
 .cal-it{transition:background-color .15s}
 @media(max-width:959px){.side .cal-it input{width:22px;height:22px}}
 </style>
+<style>
+@media(min-width:960px){.sheet.wide{width:min(46rem,94vw)}}
+.st{display:flex;flex-direction:column}
+.st-nav{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line2);overflow-x:auto;flex:none}
+.st-nav button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;font-size:.9375rem;font-weight:500;color:var(--ink2);white-space:nowrap}
+.st-nav button:hover{background:var(--s2)}.st-nav button[aria-selected=true]{background:var(--accent-soft);color:var(--acc-t)}
+.st-panel{padding:16px 20px 24px;display:flex;flex-direction:column;gap:24px;flex:1}
+@media(min-width:960px){.st{flex-direction:row;min-height:25rem}.st-nav{flex-direction:column;border:0;border-right:1px solid var(--line2);width:12.5rem;padding:12px 8px 12px 0;overflow:visible}.st-nav button{border-radius:0 22px 22px 0;padding-left:24px;width:100%}}
+.acct{display:flex;gap:16px;align-items:center}.acct b{display:block;font-size:1.125rem;font-weight:500}.acct small{color:var(--muted);font-size:.875rem}
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:1.5rem;font-weight:500;overflow:hidden;flex:none}.avatar img{width:100%;height:100%;object-fit:cover}
+.auth{display:flex;flex-direction:column;gap:14px}.authrow{display:flex;gap:8px}.authrow>*{flex:1}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;border:1px solid var(--line);border-radius:22px;font-size:.9375rem;font-weight:500;text-align:center}.gbtn:hover{background:var(--s2)}
+.or{text-align:center;color:var(--muted);font-size:.8125rem}.link{color:var(--acc-t);font-weight:500;font-size:.875rem;min-height:44px;border-radius:8px;text-align:center}.link:hover{background:var(--s2)}
+.st-panel>*{animation:rise .25s cubic-bezier(.2,.8,.2,1) both}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
-const ICON={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',chevL:'<path d="m15 18-6-6 6-6"/>',chevR:'<path d="m9 18 6-6-6-6"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+const ICON={user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',chevL:'<path d="m15 18-6-6 6-6"/>',chevR:'<path d="m9 18 6-6-6-6"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
 cal:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',cols:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>',grid:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10M15 10v10"/>',
 settings:'<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',pin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
 repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',notes:'<path d="M4 6h16M4 12h16M4 18h10"/>',trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
@@ -366,24 +382,43 @@ if(!['agenda','week','month'].includes(view))view='week';
 saveLocal();
 
 /* --- Nube: un documento privado por persona (solo en Claude); en GitHub Pages se ignora --- */
-let remote=null,writing=false,dirty=false,saveT=null,syncState='local';
+let remote=null,writing=false,dirty=false,saveT=null,syncState='local',unsub=null,syncKind=null,fb=null,fbUser=null,fbFail=false;
 function setSync(s){syncState=s;const el=$('#sync');el.className='sync'+(s==='cloud'?' ok':'');el.querySelector('span').textContent=s==='cloud'?'Sincronizado con tu cuenta':s==='offline'?'Sin conexión: guardado aquí':'Guardado en este navegador'}
 async function pushCloud(){if(!remote)return;if(writing){dirty=true;return}writing=true;
- try{await remote.set(JSON.parse(JSON.stringify(db)))}catch(e){if(e&&e.code==='invalid_argument'){remote=null;setSync('local')}else if(e&&e.code==='quota_exceeded')toast('No queda espacio en la nube')}
+ try{await remote.set(JSON.parse(JSON.stringify(db)))}catch(e){if(e&&e.code==='invalid_argument'){remote=null;setSync('local')}else if(e&&(e.code==='quota_exceeded'||e.code==='resource-exhausted'))toast('No queda espacio en la nube')}
  writing=false;if(dirty){dirty=false;pushCloud()}}
 function save(){db.updatedAt=Date.now();saveLocal();clearTimeout(saveT);saveT=setTimeout(pushCloud,600)}
-(async()=>{try{const user=await claude.use('user'),store=await claude.use('db');if(!user||!store)return;const id=await user.id();if(!id)return;
- remote=store.collection('data/users/'+id).doc('agenda');
- const timer=setTimeout(()=>setSync('offline'),10000);
- remote.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);setSync('cloud')}if(s.metadata.hasPendingWrites)return;
+function stopSync(){if(typeof unsub==='function'){try{unsub()}catch(e){}}unsub=null;remote=null;syncKind=null;setSync('local')}
+function startSync(doc,kind){stopSync();remote=doc;syncKind=kind;const timer=setTimeout(()=>setSync('offline'),10000);
+ unsub=remote.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);setSync('cloud')}if(s.metadata.hasPendingWrites)return;
   if(!s.exists){if(!s.metadata.fromCache)pushCloud();return}
   const v=sanitize(s.data());if(!v)return;
   if(v.updatedAt>(db.updatedAt||0)){db=v;saveLocal();applyPrefs();if(!$('#sheet').classList.contains('show'))render()}
   else if(v.updatedAt<(db.updatedAt||0)&&!s.metadata.fromCache)pushCloud();
- },()=>{clearTimeout(timer);setSync('local')});
-}catch(e){}})();
+ },()=>{clearTimeout(timer);setSync('local')})}
+async function fbInit(){if(fb||fbFail||!window.FIREBASE_CONFIG)return fb;
+ try{const B='https://www.gstatic.com/firebasejs/10.14.1/',[ap,A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app=ap.initializeApp(window.FIREBASE_CONFIG);fb={A,F,auth:A.getAuth(app),db:F.getFirestore(app)};
+  A.onAuthStateChanged(fb.auth,u=>{fbUser=u;
+   if(u){const ref=F.doc(fb.db,'users',u.uid,'data','agenda');startSync({set:d=>F.setDoc(ref,d),onSnapshot:(cb,er)=>F.onSnapshot(ref,x=>cb({exists:x.exists(),data:()=>x.data(),metadata:x.metadata}),er)},'firebase')}
+   else if(syncKind==='firebase')stopSync();
+   refreshSettings()})}
+ catch(e){fb=null;fbFail=true;refreshSettings()}return fb}
+(async()=>{let ok=false;try{const user=await claude.use('user'),store=await claude.use('db');if(user&&store){const id=await user.id();if(id){startSync(store.collection('data/users/'+id).doc('agenda'),'claude');ok=true}}}catch(e){}
+ if(!ok)fbInit()})();
+const AUTHERR={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/invalid-email':'Ese correo no es válido.','auth/email-already-in-use':'Ese correo ya tiene una cuenta.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/network-request-failed':'Sin conexión.','auth/too-many-requests':'Demasiados intentos. Espera un momento.','auth/unauthorized-domain':'Este dominio no está autorizado en Firebase.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':''};
+async function authAct(act){const er=$('#aerr'),show=m=>{if(er){er.textContent=m;er.hidden=!m}};
+ if(!await fbInit())return show('No se ha podido cargar Firebase. Revisa tu configuración.');
+ const {A,auth}=fb,em=($('#a-mail')||{}).value?.trim(),pw=($('#a-pass')||{}).value||'';
+ try{
+  if(act==='signout')await A.signOut(auth);
+  else if(act==='google')await A.signInWithPopup(auth,new A.GoogleAuthProvider());
+  else if(act==='reset'){if(!em)return show('Escribe tu correo y vuelve a pulsar.');await A.sendPasswordResetEmail(auth,em);show('');toast('Te hemos enviado un correo para restablecer la contraseña')}
+  else{if(!em||!pw)return show('Escribe tu correo y tu contraseña.');show('');act==='signup'?await A.createUserWithEmailAndPassword(auth,em,pw):await A.signInWithEmailAndPassword(auth,em,pw)}
+ }catch(e){show(AUTHERR[e.code]??'No se ha podido completar la operación.')}}
+function refreshSettings(){const sh=$('#sheet');if(sh&&!sh.hidden&&sh.querySelector('.st'))openSettings()}
 let dl=null;(async()=>{try{dl=await claude.use('downloads')}catch(e){}})();
-if(typeof claude==='undefined'||!window.claude)$('#sync').classList.add('hide-sync');
+if(!window.claude&&!window.FIREBASE_CONFIG)$('#sync').classList.add('hide-sync');
 
 const calOf=id=>db.cals.find(c=>c.id===id)||db.cals[0];
 function occursOn(e,ds){if(e.date===ds)return true;const r=e.repeat;if(!r||r==='none'||ds<e.date)return false;const a=parse(e.date),b=parse(ds);
@@ -478,7 +513,7 @@ function monthHTML(){
 let lastFocus=null,cfOpener=null;
 function drawer(on){const d=$('#drawer');if(d.classList.contains('open')===on)return;d.classList.toggle('open',on);$('#dscrim').hidden=!on;requestAnimationFrame(()=>$('#dscrim').classList.toggle('show',on));$('.top').inert=on;$('.main').inert=on;$('#fab').inert=on;$('#menuBtn').setAttribute('aria-expanded',on);if(on)d.querySelector('.dnav button').focus();else $('#menuBtn').focus()}
 const inertOn=on=>{$('#app').inert=on;$('#fab').inert=on};
-function openSheet(html,lb){const s=$('#sheet');if(!s.classList.contains('show')){lastFocus=document.activeElement}s.innerHTML=html;s.setAttribute('aria-labelledby',lb);s.hidden=false;$('#scrim').hidden=false;s.scrollTop=0;inertOn(true);
+function openSheet(html,lb,wide){const s=$('#sheet');if(!s.classList.contains('show')){lastFocus=document.activeElement}s.innerHTML=html;s.classList.toggle('wide',!!wide);s.setAttribute('aria-labelledby',lb);s.hidden=false;$('#scrim').hidden=false;s.scrollTop=0;inertOn(true);
  requestAnimationFrame(()=>{s.classList.add('show');$('#scrim').classList.add('show');if(!s.contains(document.activeElement))s.focus()})}
 function closeSheet(){const s=$('#sheet');if(s.hidden)return;document.querySelectorAll('.ghost').forEach(g=>g.remove());s.classList.remove('show');$('#scrim').classList.remove('show');inertOn(false);
  setTimeout(()=>{if(!s.classList.contains('show')){s.hidden=true;$('#scrim').hidden=true;s.innerHTML=''}},230);
@@ -522,14 +557,31 @@ function renderResults(q){const n=norm(q).trim(),td=ymd(todayD());
  if(!n)items=items.filter(x=>x.ds>=td).slice(0,12);
  $('#results').innerHTML=items.length?`<span class="lbl">${n?items.length+(items.length===1?' resultado':' resultados'):'Próximos eventos'}</span>`+items.slice(0,60).map(({e,ds})=>`<button class="up-it" data-ev="${esc(e.id)}" data-date="${ds}" aria-label="${esc(evLabel(e,ds))}"><i style="background:${calOf(e.cal).color}" aria-hidden="true"></i><span class="num">${shortDate(parse(ds))}${e.allDay?'':' · '+e.start}</span><b>${esc(e.title)}</b></button>`).join(''):`<div class="empty"><p>No hay eventos que coincidan.</p></div>`}
 const swRow=(k,t,sub,on)=>`<div class="set-row"><span class="grow">${t}<small>${sub}</small></span><input type="checkbox" class="sw" role="switch" data-pref="${k}" ${on?'checked':''} aria-label="${t}"></div>`;
-function openSettings(){const s=db.settings,hasS=db.events.some(e=>e.sample);
- openSheet(`${bar('Ajustes','stLbl')}<div class="sh-body">
- 
- <section class="set-sec" aria-labelledby="h2a"><h3 id="h2a">Calendarios</h3><div class="set-card">${db.cals.map(c=>`<div class="set-row"><input type="color" value="${c.color}" data-calcolor="${esc(c.id)}" aria-label="Color de ${esc(c.name)}"><input class="name" value="${esc(c.name)}" data-calname="${esc(c.id)}" aria-label="Nombre del calendario" maxlength="60"><input type="checkbox" class="sw" role="switch" data-calvis="${esc(c.id)}" ${c.visible?'checked':''} aria-label="Mostrar ${esc(c.name)}"></div>`).join('')}<button class="set-btn" data-action="addcal">${ic('plus')}Añadir calendario</button></div></section>
- <section class="set-sec" aria-labelledby="h3a"><h3 id="h3a">Apariencia</h3><div class="seg" role="group" aria-label="Tema">${[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([k,v])=>`<button type="button" data-action="theme" data-v="${k}" aria-pressed="${s.theme===k}">${v}</button>`).join('')}</div></section>
- <section class="set-sec" aria-labelledby="h4a"><h3 id="h4a">Tus datos</h3><div class="set-card">${dl?`<button class="set-btn" data-action="export">${ic('download')}Descargar copia (JSON)</button>`:''}<button class="set-btn" data-action="copy">${ic('copy')}Copiar copia al portapapeles</button><button class="set-btn" data-action="import">${ic('upload')}Importar copia</button>${hasS?`<button class="set-btn" data-action="clearsample">${ic('trash')}Quitar eventos de ejemplo</button>`:''}<button class="set-btn red" data-action="clearall">${ic('trash')}Borrar todos los datos</button></div>
- <p class="note">${syncState==='cloud'?'Tus eventos se guardan en tu cuenta y se sincronizan entre tus dispositivos. Solo tú puedes verlos.':'Tus eventos se guardan en este navegador. Descarga o copia una copia de vez en cuando.'}</p></section>
- <label class="sr" for="importFile">Archivo de copia</label><input type="file" id="importFile" accept="application/json,.json" hidden></div>`,'stLbl')}
+let stTab='general';
+const ST=[['cuenta','Cuenta','user'],['general','General','settings'],['cals','Calendarios','cal'],['datos','Datos','download']];
+function acctHTML(){
+ if(syncKind==='claude')return `<div class="acct"><div class="avatar">${ic('user',28)}</div><div><b>Cuenta de Claude</b><small>Sincronizado en tus dispositivos</small></div></div><p class="note">Tus eventos se guardan en tu cuenta de Claude y solo tú puedes verlos. No necesitas hacer nada más.</p>`;
+ if(!window.FIREBASE_CONFIG)return `<div class="acct"><div class="avatar">${ic('user',28)}</div><div><b>Sin cuenta</b><small>Tus datos están solo en este navegador</small></div></div><div class="set-card"><div class="set-row"><span class="grow">Cuentas con Firebase<small>Inicia sesión con Google o correo y sincroniza entre dispositivos.</small></span></div></div><p class="note">Para activarlas, crea un proyecto gratuito en Firebase, activa Authentication y Firestore y pega su configuración en <b>firebase-config.js</b>. Los pasos están en el README del repositorio.</p>`;
+ if(fbUser){const u=fbUser,nm=u.displayName||u.email||'Cuenta',ph=/^https:\/\//.test(u.photoURL||'')?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:esc(nm[0].toUpperCase());
+  return `<div class="acct"><div class="avatar">${ph}</div><div><b>${esc(nm)}</b><small>${esc(u.email||'')}</small></div></div><div class="set-card"><div class="set-row"><span class="grow">Sincronización<small>${syncState==='cloud'?'Tus eventos están al día en la nube':syncState==='offline'?'Sin conexión: se sincronizará al volver':'Conectando…'}</small></span></div><button class="set-btn red" data-action="signout">${ic('x')}Cerrar sesión</button></div><p class="note">Al cerrar sesión, los eventos se quedan en este navegador pero dejan de sincronizarse.</p>`}
+ if(fbFail)return `<p class="ferr">No se ha podido cargar Firebase. Revisa tu configuración y tu conexión.</p>`;
+ return `<div><b style="font-size:1.125rem;font-weight:500">Inicia sesión</b><p class="note" style="margin-top:4px">Guarda tu agenda en la nube y úsala en todos tus dispositivos.</p></div>
+ <form class="auth" id="authForm" novalidate><button type="button" class="gbtn" data-action="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Continuar con Google</button><div class="or">o con tu correo</div>
+ <label><span class="lbl">Correo electrónico</span><input class="inp" id="a-mail" type="email" autocomplete="email" inputmode="email"></label>
+ <label><span class="lbl">Contraseña</span><input class="inp" id="a-pass" type="password" autocomplete="current-password"></label>
+ <p class="ferr" id="aerr" role="alert" hidden></p>
+ <div class="authrow"><button type="submit" class="primary">Iniciar sesión</button><button type="button" class="second" data-action="signup">Crear cuenta</button></div>
+ <button type="button" class="link" data-action="reset">¿Has olvidado la contraseña?</button></form>`}
+function openSettings(tab){if(tab)stTab=tab;const s=db.settings,hasS=db.events.some(e=>e.sample);
+ const nav=ST.map(([k,l,i])=>`<button type="button" role="tab" id="tab-${k}" aria-selected="${k===stTab}" aria-controls="panel" tabindex="${k===stTab?0:-1}" data-action="tab" data-v="${k}">${ic(i,20)}<span>${l}</span></button>`).join('');
+ let body='';
+ if(stTab==='cuenta')body=acctHTML();
+ else if(stTab==='general')body=`<section class="set-sec" aria-labelledby="g1"><h3 id="g1">Apariencia</h3><div class="seg" role="group" aria-label="Tema">${[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([k,v])=>`<button type="button" data-action="theme" data-v="${k}" aria-pressed="${s.theme===k}">${v}</button>`).join('')}</div></section>
+ <section class="set-sec" aria-labelledby="g2"><h3 id="g2">Teclado</h3><div class="set-card">${swRow('keys','Atajos de teclado','C nuevo · T hoy · J/K moverte · D/W/M vista · / buscar',s.keys)}</div></section>`;
+ else if(stTab==='cals')body=`<section class="set-sec" aria-labelledby="c1"><h3 id="c1">Mis calendarios</h3><div class="set-card">${db.cals.map(c=>`<div class="set-row"><input type="color" value="${c.color}" data-calcolor="${esc(c.id)}" aria-label="Color de ${esc(c.name)}"><input class="name" value="${esc(c.name)}" data-calname="${esc(c.id)}" aria-label="Nombre del calendario" maxlength="60"><input type="checkbox" class="sw" role="switch" data-calvis="${esc(c.id)}" ${c.visible?'checked':''} aria-label="Mostrar ${esc(c.name)}">${db.cals.length>1?`<button type="button" class="ib" data-action="delcal" data-id="${esc(c.id)}" aria-label="Eliminar ${esc(c.name)}">${ic('trash')}</button>`:''}</div>`).join('')}<button class="set-btn" data-action="addcal">${ic('plus')}Añadir calendario</button></div></section>`;
+ else body=`<section class="set-sec" aria-labelledby="d1"><h3 id="d1">Copia de seguridad</h3><div class="set-card">${dl?`<button class="set-btn" data-action="export">${ic('download')}Descargar copia (JSON)</button>`:''}<button class="set-btn" data-action="copy">${ic('copy')}Copiar copia al portapapeles</button><button class="set-btn" data-action="import">${ic('upload')}Importar copia</button></div></section>
+ <section class="set-sec" aria-labelledby="d2"><h3 id="d2">Limpieza</h3><div class="set-card">${hasS?`<button class="set-btn" data-action="clearsample">${ic('trash')}Quitar eventos de ejemplo</button>`:''}<button class="set-btn red" data-action="clearall">${ic('trash')}Borrar todos los datos</button></div><p class="note">${syncKind?'Tus datos se sincronizan con tu cuenta.':'Tus datos se guardan en este navegador. Descarga una copia de vez en cuando.'}</p></section><input type="file" id="importFile" accept="application/json,.json" hidden aria-label="Archivo de copia">`;
+ openSheet(`${bar('Ajustes','stLbl')}<div class="st"><div class="st-nav" role="tablist" aria-label="Secciones de ajustes">${nav}</div><div class="st-panel" id="panel" role="tabpanel" aria-labelledby="tab-${stTab}">${body}</div></div>`,'stLbl',true)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');announce(m);clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
 function shift(dir){if(view==='month'){const n=new Date(cursor.getFullYear(),cursor.getMonth()+dir,1),t=todayD();setCursor(n.getMonth()===t.getMonth()&&n.getFullYear()===t.getFullYear()?t:n)}else setCursor(addDays(cursor,dir*(view==='week'?7:1)));needScroll=true;render(true)}
 
@@ -589,6 +641,9 @@ sheet.addEventListener('click',ev=>{const t=ev.target;
  else if(act==='del'){const ser=a.dataset.series==='true';ask({title:'¿Eliminar «'+a.dataset.title+'»?',text:ser?'Es un evento que se repite: se borrarán todas sus repeticiones. No se puede deshacer.':'No se puede deshacer.',ok:'Eliminar'},()=>{db.events=db.events.filter(x=>x.id!==a.dataset.id);save();closeSheet();render();toast('Evento eliminado')})}
  else if(act==='theme'){db.settings.theme=a.dataset.v;applyPrefs();save();sheet.querySelectorAll('[data-action=theme]').forEach(b=>b.setAttribute('aria-pressed',b===a))}
  else if(act==='scale'){db.settings.fontScale=+a.dataset.v;applyPrefs();save();render();openSettings();const b=sheet.querySelector('[data-action=scale][data-v="'+a.dataset.v+'"]');b&&b.focus()}
+ else if(act==='tab'){openSettings(a.dataset.v);const b=$('#tab-'+a.dataset.v);b&&b.focus()}
+ else if(['google','signin','signup','reset','signout'].includes(act))authAct(act);
+ else if(act==='delcal'){const c=db.cals.find(x=>x.id===a.dataset.id);if(!c)return;const n=db.events.filter(e=>e.cal===c.id).length;ask({title:'¿Eliminar «'+c.name+'»?',text:(n?'Se eliminarán también sus '+n+(n===1?' evento. ':' eventos. '):'')+'No se puede deshacer.',ok:'Eliminar'},()=>{db.events=db.events.filter(e=>e.cal!==c.id);db.cals=db.cals.filter(x=>x.id!==c.id);save();render();openSettings();toast('Calendario eliminado')})}
  else if(act==='addcal'){const cs=['#DB2777','#0891B2','#65A30D','#CA8A04','#4F46E5'];db.cals.push({id:uid(),name:'Nuevo calendario',color:cs[db.cals.length%cs.length],visible:true});save();render();openSettings()}
  else if(act==='export'){dl.save({filename:'agenda-'+ymd(todayD())+'.json',data:JSON.stringify(db,null,2)}).then(()=>toast('Copia descargada'),()=>toast('No se ha descargado'))}
  else if(act==='copy'){navigator.clipboard.writeText(JSON.stringify(db)).then(()=>toast('Copia en el portapapeles'),()=>toast('No se ha podido copiar'))}
@@ -609,7 +664,7 @@ sheet.addEventListener('change',ev=>{const t=ev.target;
  if(t.name==='allDay')t.form.classList.toggle('allday',t.checked);
  if(t.id==='importFile'&&t.files[0]){t.files[0].text().then(txt=>{let v=null;try{v=sanitize(JSON.parse(txt))}catch(e){}if(!v)return toast('Ese archivo no es una copia válida');db=v;save();applyPrefs();render();closeSheet();toast('Copia importada')})}
 });
-sheet.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,fd=new FormData(f),allDay=!!fd.get('allDay');
+sheet.addEventListener('submit',ev=>{ev.preventDefault();if(ev.target.id==='authForm')return authAct('signin');const f=ev.target,fd=new FormData(f),allDay=!!fd.get('allDay');
  const start=fd.get('start')||'09:00',end=fd.get('end')||'10:00';
  if(!allDay&&toMin(end)<=toMin(start)){const er=$('#ferr'),ei=f.querySelector('[name=end]');er.textContent='La hora de fin tiene que ser posterior a la de inicio.';er.hidden=false;ei.setAttribute('aria-invalid','true');ei.focus();return}
  const date=/^\d{4}-\d{2}-\d{2}$/.test(fd.get('date'))?fd.get('date'):ymd(cursor);

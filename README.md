@@ -32,3 +32,24 @@ Los datos se guardan en tu navegador (localStorage). Haz una copia de vez en cua
 **Settings → Pages → Branch: main → / (root) → Save**. En unos minutos estará en `https://TU-USUARIO.github.io/agenda/`.
 
 
+
+## Cuentas con Firebase (opcional)
+
+La app funciona sin cuenta (datos en el navegador). Para iniciar sesión y sincronizar entre dispositivos:
+
+1. En [console.firebase.google.com](https://console.firebase.google.com) crea un proyecto y añade una **app web**.
+2. **Authentication → Sign-in method**: activa *Google* y *Correo/contraseña*. En *Settings → Authorized domains* añade `atafula.github.io`.
+3. **Firestore Database**: créala y pon estas reglas:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+4. Copia la configuración de la app web en `firebase-config.js` (hay un ejemplo comentado) y haz commit.

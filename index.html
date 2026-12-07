@@ -504,6 +504,15 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:0 6px;border-
 .swatch.custom svg{opacity:1;transform:none;color:#fff;filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
 .swatch:focus-visible,.swatch.custom:focus-within{outline:3px solid var(--focus);outline-offset:3px}
 </style>
+<style>
+.swatches{display:grid;grid-template-columns:repeat(13,1fr);gap:8px 6px;padding:0}
+.swatch{width:100%;height:auto;aspect-ratio:1;border-radius:50%}.swatch svg{width:62%;height:62%}
+.swatch[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pen{position:relative;width:40px;height:40px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;margin-bottom:14px;color:var(--ink2);transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.pen:hover{transform:scale(1.08)}.pen input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.pen:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+.defcol{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;margin-top:16px;border-radius:8px;background:var(--s2);font-weight:500;text-align:center;transition:background-color .15s}
+.defcol:hover{background:var(--s3)}.defcol svg{color:var(--accent);opacity:0;transform:scale(.4);transition:opacity .15s,transform .25s cubic-bezier(.3,1.6,.5,1)}.defcol[aria-pressed=true] svg{opacity:1;transform:none}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -609,7 +618,7 @@ let dl=null;(async()=>{try{dl=await claude.use('downloads')}catch(e){}})();
 if(!window.claude&&!window.FIREBASE_CONFIG)$('#sync').classList.add('hide-sync');
 
 const colOf=e=>e.color||colOf(e);
-const PALETTE=['#1967D2','#039BE5','#0B8043','#F9AB00','#E8710A','#D93025','#D81B60','#8E24AA','#3F51B5','#616161'];
+const PALETTE=['#AD1457','#D81B60','#E67C73','#D50000','#F4511E','#EF6C00','#F09300','#F6BF26','#E4C441','#C0CA33','#7CB342','#0B8043','#33B679','#009688','#039BE5','#4285F4','#7986CB','#3F51B5','#B39DDB','#9E69AF','#8E24AA','#795548','#616161','#A79B8E'],DEFCOL='#4285F4';
 const calOf=id=>db.cals.find(c=>c.id===id)||db.cals[0];
 function occursOn(e,ds){if(e.date===ds)return true;const r=e.repeat;if(!r||r==='none'||ds<e.date)return false;const a=parse(e.date),b=parse(ds);
  return r==='daily'||(r==='weekly'&&a.getDay()===b.getDay())||(r==='monthly'&&a.getDate()===b.getDate())||(r==='yearly'&&a.getDate()===b.getDate()&&a.getMonth()===b.getMonth())}
@@ -735,11 +744,14 @@ function openDetail(id,ds){const e=db.events.find(x=>x.id===id);if(!e)return;con
 function openForm(o={}){
  const e=o.id?db.events.find(x=>x.id===o.id):null,date=e?e.date:(o.date||ymd(cursor));
  let start=e?e.start:o.start;if(!start)start=date===ymd(todayD())?fromMin(Math.min(Math.ceil((nowMin()+1)/60)*60,22*60)):'09:00';
- const end=e?e.end:(o.end||fromMin(Math.min(toMin(start)+60,23*60+59))),col=e?colOf(e):PALETTE[0],allDay=e?e.allDay:false;
+ const end=e?e.end:(o.end||fromMin(Math.min(toMin(start)+60,23*60+59))),col=e?colOf(e):DEFCOL,allDay=e?e.allDay:false;
  openSheet(`<form class="form ${allDay?'allday':''}" id="evForm" autocomplete="off" novalidate data-id="${e?esc(e.id):''}">${bar(e?'Editar evento':'Nuevo evento','fLbl')}
  <div class="sh-body">
   <div><label class="lbl" for="f-title">Título</label><input class="f-title" id="f-title" name="title" placeholder="Por ejemplo: Comida con Lucía" maxlength="200" value="${e?esc(e.title):''}"></div>
-  <fieldset><legend class="lbl">Color</legend><input type="hidden" name="color" value="${col}"><div class="swatches" id="swatches">${PALETTE.map(c=>`<button type="button" class="swatch" data-color="${c}" style="--c:${c};--kt:${kt(c)}" aria-pressed="${c.toLowerCase()===col.toLowerCase()}" aria-label="Color ${c}">${ic('check',16)}</button>`).join('')}<label class="swatch custom" style="--c:${PALETTE.some(c=>c.toLowerCase()===col.toLowerCase())?'#ffffff':col}" title="Otro color"><input type="color" id="f-ccolor" value="${col}" aria-label="Elegir otro color">${ic('plus',16)}</label></div></fieldset>
+  <fieldset><legend class="lbl">Color</legend><input type="hidden" name="color" value="${col}">
+   <label class="pen" title="Color personalizado"><input type="color" id="f-ccolor" value="${col}" aria-label="Elegir un color personalizado">${ic('pencil',18)}</label>
+   <div class="swatches" id="swatches">${PALETTE.map(c=>`<button type="button" class="swatch" data-color="${c}" style="--c:${c};--kt:${kt(c)}" aria-pressed="${c.toLowerCase()===col.toLowerCase()}" aria-label="Color ${c}">${ic('check',16)}</button>`).join('')}</div>
+   <button type="button" class="defcol" data-color="${DEFCOL}" aria-pressed="${DEFCOL.toLowerCase()===col.toLowerCase()}">${ic('check',20)}Predeterminada</button></fieldset>
   <label class="swrow">Todo el día<input type="checkbox" class="sw" name="allDay" role="switch" ${allDay?'checked':''}></label>
   <div class="grid3"><label><span class="lbl">Fecha</span><input class="inp" type="date" name="date" value="${date}" required></label><label class="times"><span class="lbl">Empieza</span><input class="inp num" type="time" name="start" value="${start}"></label><label class="times"><span class="lbl">Termina</span><input class="inp num" type="time" name="end" value="${end}" aria-describedby="ferr"></label></div>
   <p class="ferr" id="ferr" role="alert" hidden></p>
@@ -867,7 +879,7 @@ document.addEventListener('keydown',e=>{
  if(map[k]){e.preventDefault();map[k]()}});
 const sheet=$('#sheet');
 sheet.addEventListener('click',ev=>{const t=ev.target;
- const sw=t.closest('.swatch[data-color]');if(sw){const f=sw.closest('form');f.color.value=sw.dataset.color;sw.parentNode.querySelectorAll('.swatch[data-color]').forEach(b=>b.setAttribute('aria-pressed',b===sw));return}
+ const sw=t.closest('[data-color]');if(sw){const f=sw.closest('form');f.color.value=sw.dataset.color;f.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.color===sw.dataset.color));return}
  const evb=t.closest('[data-ev]');if(evb)return openDetail(evb.dataset.ev,evb.dataset.date);
  const a=t.closest('[data-action]');if(!a)return;const act=a.dataset.action;
  if(act==='close')closeSheet();
@@ -888,7 +900,7 @@ sheet.addEventListener('click',ev=>{const t=ev.target;
  else if(act==='clearall')ask({title:'¿Borrar todos los datos?',text:'Se eliminarán todos tus eventos y calendarios. No se puede deshacer.',ok:'Borrar todo'},()=>{db=seed(false);save();applyPrefs();render();openSettings();toast('Datos borrados')});
 });
 sheet.addEventListener('input',ev=>{const t=ev.target;
- if(t.id==='f-ccolor'){const f=t.form;f.color.value=t.value;t.parentNode.style.setProperty('--c',t.value);f.querySelectorAll('.swatch[data-color]').forEach(b=>b.setAttribute('aria-pressed','false'))}
+ if(t.id==='f-ccolor'){const f=t.form;f.color.value=t.value;f.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed','false'))}
  if(t.id==='q')renderResults(t.value);
  if(t.dataset.calname){const c=db.cals.find(x=>x.id===t.dataset.calname);if(c){c.name=t.value.slice(0,60)||'Sin nombre';save();renderSide();renderView()}}
  if(t.dataset.calcolor){const c=db.cals.find(x=>x.id===t.dataset.calcolor);if(c&&/^#[0-9a-f]{6}$/i.test(t.value)){c.color=t.value;save();renderSide();renderView()}}
@@ -906,7 +918,7 @@ sheet.addEventListener('submit',ev=>{ev.preventDefault();if(ev.target.id==='auth
  const start=fd.get('start')||'09:00',end=fd.get('end')||'10:00';
  if(!allDay&&toMin(end)<=toMin(start)){const er=$('#ferr'),ei=f.querySelector('[name=end]');er.textContent='La hora de fin tiene que ser posterior a la de inicio.';er.hidden=false;ei.setAttribute('aria-invalid','true');ei.focus();return}
  const date=/^\d{4}-\d{2}-\d{2}$/.test(fd.get('date'))?fd.get('date'):ymd(cursor);
- const data={title:String(fd.get('title')||'').trim()||'Sin título',cal:db.cals[0].id,color:/^#[0-9a-f]{6}$/i.test(fd.get('color'))?fd.get('color'):PALETTE[0],allDay,date,start,end,repeat:fd.get('repeat')||'none',location:String(fd.get('location')||'').trim(),notes:String(fd.get('notes')||'').trim()};
+ const data={title:String(fd.get('title')||'').trim()||'Sin título',cal:db.cals[0].id,color:/^#[0-9a-f]{6}$/i.test(fd.get('color'))?fd.get('color'):DEFCOL,allDay,date,start,end,repeat:fd.get('repeat')||'none',location:String(fd.get('location')||'').trim(),notes:String(fd.get('notes')||'').trim()};
  const id=f.dataset.id;if(id){const e=db.events.find(x=>x.id===id);if(e){Object.assign(e,data);delete e.sample}}else db.events.push({id:uid(),...data});
  save();setCursor(parse(date));needScroll=true;closeSheet();render();toast((id?'Evento actualizado: ':'Evento guardado: ')+data.title)});
 matchMedia('(min-width:960px)').addEventListener('change',()=>{drawer(false);needScroll=true;render()});

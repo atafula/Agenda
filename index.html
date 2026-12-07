@@ -504,16 +504,10 @@ const isWide=()=>matchMedia('(min-width:960px)').matches;
 
 function seed(samples){
  const y=todayD().getFullYear();
- const cals=[{id:'trabajo',name:'Trabajo',color:'#1967D2',visible:true},{id:'personal',name:'Personal',color:'#0B8043',visible:true},{id:'salud',name:'Salud y deporte',color:'#D93025',visible:true},{id:'estudio',name:'Estudio',color:'#8E24AA',visible:true},{id:'festivos',name:'Festivos',color:'#616161',visible:true}];
+ const cals=[{id:'estudio',name:'Estudio',color:'#1967D2',visible:true},{id:'clases',name:'Clases',color:'#8E24AA',visible:true},{id:'personal',name:'Personal',color:'#0B8043',visible:true},{id:'festivos',name:'Festivos',color:'#616161',visible:true}];
  const H=[['01-01','Año Nuevo'],['01-06','Reyes'],['05-01','Día del Trabajo'],['08-15','Asunción'],['10-12','Fiesta Nacional'],['11-01','Todos los Santos'],['12-06','Día de la Constitución'],['12-08','Inmaculada Concepción'],['12-25','Navidad']];
  const events=H.map(([md,t])=>({id:uid(),title:t,date:(y-1)+'-'+md,start:'00:00',end:'23:59',allDay:true,cal:'festivos',location:'',notes:'',repeat:'yearly'}));
- if(samples){const mon=startOfWeek(todayD());
-  [[0,'09:00','10:00','Planificación semanal','trabajo','Escritorio','weekly'],[0,'15:00','16:00','Sesión de estudio','estudio','Biblioteca'],[0,'18:30','19:30','Gimnasio','salud','Gimnasio Centro','weekly'],
-   [1,'11:00','12:30','Paseo por el parque','personal'],[1,'17:00','18:30','Clase de inglés','estudio','Academia','weekly'],[2,'10:00','11:30','Revisión de proyecto','trabajo','Sala 2'],
-   [2,'14:00','15:30','Comida con Lucía','personal'],[2,'18:00','18:45','Fisioterapeuta','salud'],[3,'09:00','12:00','Bloque de foco: escribir','trabajo','Sin interrupciones'],
-   [3,'16:30','17:15','Dentista','salud'],[4,'12:00','13:00','Demo de equipo','trabajo'],[4,'20:30','22:00','Cena cumple de Pablo','personal'],
-   [5,'10:00','14:00','Senderismo','personal','Sierra'],[6,'11:00','13:00','Brunch en familia','personal'],[9,'10:00','11:00','Revisión mensual','trabajo'],[11,'14:00','15:00','Comida de empresa','trabajo']]
-  .forEach(s=>events.push({id:uid(),title:s[3],date:ymd(addDays(mon,s[0])),start:s[1],end:s[2],allDay:false,cal:s[4],location:s[5]||'',notes:'',repeat:s[6]||'none',sample:true}));}
+ if(samples)[["2024-09-01","21:27","22:28","Train to León","personal","Valladolid","none"],["2026-12-09","13:00","15:00","Comida","personal","","weekly"],["2026-12-08","15:00","17:00","Accesibilidad","clases","","weekly"],["2026-12-09","09:00","11:00","Complejidad","clases","","weekly"],["2026-12-11","09:00","13:00","Estudiar","estudio","","weekly"],["2026-12-10","09:00","13:00","Estudiar","estudio","","weekly"],["2026-12-09","15:00","17:00","Innovación","clases","","weekly"],["2026-12-07","15:00","17:00","Innovación","clases","","weekly"],["2026-12-07","09:00","13:00","Estudiar","estudio","","weekly"],["2026-12-08","09:00","13:00","Estudiar","estudio","","weekly"],["2026-12-08","13:00","15:00","Comida","personal","","weekly"],["2026-12-10","13:00","15:00","Comida","personal","","weekly"],["2026-12-09","12:00","12:30","TFG","estudio","","weekly"],["2026-12-08","17:00","19:00","Complejidad","clases","","weekly"],["2024-06-15","16:00","17:00","Monoloco Fest León","personal","Recinto Monoloco Fest, León","none"],["2026-12-11","13:00","15:00","Comida","personal","","weekly"],["2026-12-07","13:00","15:00","Comida","personal","","weekly"],["2026-12-10","15:00","17:00","Accesibilidad","clases","","weekly"],["1978-01-06","00:00","23:59","¡Feliz cumpleaños!","personal","","yearly",true]].forEach(s=>events.push({id:uid(),title:s[3],date:s[0],start:s[1],end:s[2],allDay:!!s[7],cal:s[4],location:s[5]||'',notes:'',repeat:s[6]||'none',sample:true}));
  return {cals,events,settings:{...DEF_SET},updatedAt:0};
 }
 function sanitize(v){
@@ -525,7 +519,7 @@ function sanitize(v){
  const s=v.settings||{};
  return {cals,events,settings:{theme:['auto','light','dark'].includes(s.theme)?s.theme:'auto',fontScale:SCALES.some(x=>x[0]===s.fontScale)?s.fontScale:1,contrast:!!s.contrast,motion:!!s.motion,keys:s.keys!==false,weekMode:s.weekMode==='list'?'list':'grid',style:s.style==='classic'?'classic':'glass'},updatedAt:+v.updatedAt||0};
 }
-function load(){try{const v=sanitize(JSON.parse(localStorage.getItem(KEY)));if(v)return v}catch(e){}return seed(true)}
+function load(){try{const v=sanitize(JSON.parse(localStorage.getItem(KEY)));if(v){if(v.events.some(e=>!e.sample&&e.cal!=='festivos'))return v;const n=seed(true);n.settings=v.settings;return n}}catch(e){}return seed(true)}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
 let db=load(),view=null,cursor=todayD(),miniMonth=new Date(cursor.getFullYear(),cursor.getMonth(),1),needScroll=true;
 try{view=localStorage.getItem(VKEY)}catch(e){}

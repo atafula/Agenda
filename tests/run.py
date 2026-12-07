@@ -310,6 +310,22 @@ async def t_columnas_alineadas_con_la_cabecera_con_tiras(b):
         ok(len(r[1]) == 7 and all(abs(a - b2) <= 6 for a, b2 in zip(r[0], r[1])), f'{st}: {r}')
         ok(await p.eval_on_selector('.wk-col[data-date="2026-12-12"] .ev', 'e=>e.getBoundingClientRect().left') > r[1][5] - 2, 'evento en su columna')
 
+@test
+async def t_movil_cabecera_de_dias_siempre_visible(b):
+    for v in ['days3', 'week']:
+        p = await new_page(b, None, 393, 852, True); await p.click(f'.gnav [data-view={v}]'); await p.wait_for_timeout(500)
+        await p.evaluate("document.querySelector('#view').scrollTop=500"); await p.wait_for_timeout(150)
+        r = await p.evaluate("[document.querySelector('.wk-top').getBoundingClientRect().top,document.querySelector('#view').getBoundingClientRect().top]"); ok(abs(r[0] - r[1]) < 2, f'{v}: cabecera fuera de vista {r}')
+        ok(await p.evaluate("document.documentElement.scrollWidth<=innerWidth"), f'{v}: scroll horizontal')
+@test
+async def t_movil_semana_sin_palabras_partidas(b):
+    p = await new_page(b, None, 393, 852, True); await p.click('.gnav [data-view=week]'); await p.wait_for_timeout(500)
+    r = await p.evaluate("[...document.querySelectorAll('.wk-col .ev b')].filter(b=>getComputedStyle(b).writingMode==='horizontal-tb').filter(b=>b.getBoundingClientRect().height>b.parentElement.getBoundingClientRect().height||b.getClientRects().length>1&&b.getBoundingClientRect().height>20).map(b=>b.textContent)"); eq(r, [], 'títulos partidos en varias líneas')
+@test
+async def t_mes_cristal_lista_del_dia_con_tarjetas(b):
+    p = await new_page(b, None, 393, 852, True); await p.click('.gnav [data-view=month]'); await p.wait_for_timeout(500)
+    bg = await p.evaluate("getComputedStyle(document.querySelector('.ag-card')).backgroundImage"); ok('gradient' in bg, bg)
+
 # ---------- Ubicación ----------
 @test
 async def t_ubicacion_autorrelleno_al_pulsar(b):

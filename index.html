@@ -579,6 +579,20 @@ img.logo{border-radius:10px;display:block;box-shadow:0 2px 8px rgba(123,97,255,.
 :root[data-style=glass] .gcol .ghost{border-radius:30px;padding-left:28px;left:0;right:0}
 :root[data-style=glass] .gcol .ghost::before{left:14px}
 </style>
+<style>
+.wk-span{position:relative;grid-row:1;pointer-events:none;z-index:2}
+.wk-span .ev{pointer-events:auto;left:2px;right:2px;width:auto;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.wk-span .ev b{flex:0 0 auto;max-width:70%;overflow:hidden;text-overflow:ellipsis}.wk-span .ev small{flex:none}.wk-span .ev small{opacity:.85}
+:root[data-style=glass] .wk-span .ev{border-radius:22px;padding:0 16px 0 24px}:root[data-style=glass] .wk-span .ev::before{top:50%;bottom:auto;height:calc(100% - 18px);min-height:8px;transform:translateY(-50%)}
+:root[data-style=glass] .wk-span{z-index:5}
+</style>
+<style>
+:root[data-style=glass] .chip,:root[data-style=glass] .wk-ad .chip{position:relative;background:linear-gradient(150deg,color-mix(in srgb,var(--k) 20%,#fff 80%),color-mix(in srgb,var(--k) 34%,#fff 66%));color:var(--ink);font-weight:800;border-radius:16px;padding:3px 10px 3px 20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.7),0 6px 14px rgba(40,90,170,.14)}
+:root[data-style=glass] .chip::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3.5px;border-radius:3px;background:var(--k);box-shadow:0 0 8px color-mix(in srgb,var(--k) 55%,transparent)}
+:root[data-style=glass] .chip:hover{filter:none;transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.9),0 10px 20px rgba(40,90,170,.22)}
+:root[data-style=glass] .g-ad .chip{border-radius:22px;padding:8px 14px 8px 24px}:root[data-style=glass] .g-ad .chip::before{left:11px;top:9px;bottom:9px}
+:root[data-style=glass] .mo-c .chip{border-radius:10px;padding:1px 6px 1px 12px;font-weight:700}:root[data-style=glass] .mo-c .chip::before{left:5px;top:4px;bottom:4px;width:3px}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -621,7 +635,7 @@ const isWide=()=>matchMedia('(min-width:960px)').matches;
 
 function seed(samples){
  const y=todayD().getFullYear();
- const cals=[{id:'estudio',name:'Estudio',color:'#1967D2',visible:true},{id:'clases',name:'Clases',color:'#8E24AA',visible:true},{id:'personal',name:'Personal',color:'#0B8043',visible:true},{id:'festivos',name:'Festivos',color:'#616161',visible:true}];
+ const cals=[{id:'estudio',name:'Estudio',color:'#1967D2',visible:true},{id:'clases',name:'Clases',color:'#8E24AA',visible:true},{id:'personal',name:'Personal',color:'#0B8043',visible:true},{id:'festivos',name:'Festivos',color:'#E67C73',visible:true}];
  const H=[['01-01','Año Nuevo'],['01-06','Reyes'],['05-01','Día del Trabajo'],['08-15','Asunción'],['10-12','Fiesta Nacional'],['11-01','Todos los Santos'],['12-06','Día de la Constitución'],['12-08','Inmaculada Concepción'],['12-25','Navidad']];
  const events=H.map(([md,t])=>({id:uid(),title:t,date:(y-1)+'-'+md,start:'00:00',end:'23:59',allDay:true,cal:'festivos',location:'',notes:'',repeat:'yearly'}));
  if(samples)[["2024-09-01","21:27","22:28","Train to León","personal","Valladolid","none"],["2026-12-09","13:00","15:00","Comida","personal","","weekly"],["2026-12-08","15:00","17:00","Accesibilidad","clases","","weekly"],["2026-12-09","09:00","11:00","Complejidad","clases","","weekly"],["2026-12-11","09:00","13:00","Estudiar","estudio","","weekly"],["2026-12-10","09:00","13:00","Estudiar","estudio","","weekly"],["2026-12-09","15:00","17:00","Innovación","clases","","weekly"],["2026-12-07","15:00","17:00","Innovación","clases","","weekly"],["2026-12-07","09:00","13:00","Estudiar","estudio","","weekly"],["2026-12-08","09:00","13:00","Estudiar","estudio","","weekly"],["2026-12-08","13:00","15:00","Comida","personal","","weekly"],["2026-12-10","13:00","15:00","Comida","personal","","weekly"],["2026-12-09","12:00","12:30","TFG","estudio","","weekly"],["2026-12-08","17:00","19:00","Complejidad","clases","","weekly"],["2024-06-15","16:00","17:00","Monoloco Fest León","personal","Recinto Monoloco Fest, León","none"],["2026-12-11","13:00","15:00","Comida","personal","","weekly"],["2026-12-07","13:00","15:00","Comida","personal","","weekly"],["2026-12-10","15:00","17:00","Accesibilidad","clases","","weekly"],["1978-01-06","00:00","23:59","¡Feliz cumpleaños!","personal","","yearly",true]].forEach(s=>events.push({id:uid(),title:s[3],date:s[0],start:s[1],end:s[2],allDay:!!s[7],cal:s[4],location:s[5]||'',notes:'',repeat:s[6]||'none',sample:true}));
@@ -633,7 +647,7 @@ function sanitize(v){
  const okC=/^#[0-9a-f]{6}$/i,okD=/^\d{4}-\d{2}-\d{2}$/,okT=/^\d{2}:\d{2}$/,reps=Object.keys(REP);
  const cals=v.cals.filter(c=>c&&typeof c.id==='string'&&c.id&&typeof c.name==='string').slice(0,30).map(c=>({id:c.id.slice(0,40),name:c.name.slice(0,60),color:okC.test(c.color)?c.color:'#78716C',visible:c.visible!==false}));
  if(!cals.length)return null;
- const events=v.events.filter(e=>e&&okD.test(e.date)).slice(0,1500).map(e=>({id:String(e.id||uid()).slice(0,40),title:String(e.title||'Sin título').slice(0,200),date:e.date,start:okT.test(e.start)?e.start:'09:00',end:okT.test(e.end)?e.end:'10:00',allDay:!!e.allDay,cal:cals.some(c=>c.id===e.cal)?e.cal:cals[0].id,color:okC.test(e.color)?e.color:(cals.find(c=>c.id===e.cal)||cals[0]).color,location:String(e.location||'').slice(0,200),notes:String(e.notes||'').slice(0,2000),repeat:reps.includes(e.repeat)?e.repeat:'none',...(e.sample?{sample:true}:{}),...(Array.isArray(e.doneOn)&&e.doneOn.length?{doneOn:e.doneOn.filter(x=>okD.test(x)).slice(0,400)}:{})}));
+ const events=v.events.filter(e=>e&&okD.test(e.date)).slice(0,1500).map(e=>({id:String(e.id||uid()).slice(0,40),title:String(e.title||'Sin título').slice(0,200),date:e.date,start:okT.test(e.start)?e.start:'09:00',end:okT.test(e.end)?e.end:'10:00',allDay:!!e.allDay,cal:cals.some(c=>c.id===e.cal)?e.cal:cals[0].id,color:e.cal==='festivos'&&(!okC.test(e.color)||/^#616161$/i.test(e.color))?'#E67C73':okC.test(e.color)?e.color:(cals.find(c=>c.id===e.cal)||cals[0]).color,location:String(e.location||'').slice(0,200),notes:String(e.notes||'').slice(0,2000),repeat:reps.includes(e.repeat)?e.repeat:'none',...(e.sample?{sample:true}:{}),...(Array.isArray(e.doneOn)&&e.doneOn.length?{doneOn:e.doneOn.filter(x=>okD.test(x)).slice(0,400)}:{})}));
  const s=v.settings||{};
  return {cals,events,settings:{theme:['auto','light','dark'].includes(s.theme)?s.theme:'auto',fontScale:SCALES.some(x=>x[0]===s.fontScale)?s.fontScale:1,contrast:!!s.contrast,motion:!!s.motion,keys:s.keys!==false,weekMode:s.weekMode==='list'?'list':'grid',style:s.style==='classic'?'classic':'glass'},updatedAt:+v.updatedAt||0};
 }
@@ -766,16 +780,25 @@ const weekDays=()=>{const s=startOfWeek(cursor);return Array.from({length:7},(_,
 const wmodeBar=()=>`<div class="wm only-narrow"><div class="seg" role="group" aria-label="Forma de ver la semana"><button data-wmode="list" aria-pressed="${db.settings.weekMode==='list'}">Lista por días</button><button data-wmode="grid" aria-pressed="${db.settings.weekMode==='grid'}">Rejilla</button></div></div>`;
 function weekHTML(){return gridMode()?weekGrid():`<div class="ag">${weekDays().map(dayBlock).join('')}</div>`}
 function weekGrid(){
- const d3=view==='days3',days=d3?[0,1,2].map(i=>addDays(cursor,i)):weekDays(),td=ymd(todayD());let head='<div></div>',ad='<div class="wk-allg">todo el día</div>',cols='',gut='';
+ const d3=view==='days3',days=d3?[0,1,2].map(i=>addDays(cursor,i)):weekDays(),td=ymd(todayD());let head='<div></div>',ad='<div class="wk-allg">todo el día</div>',cols='',gut='',spans='';
+ /* una misma actividad en días seguidos (p. ej. la comida) se dibuja como una sola tira */
+ const tm=days.map(d=>eventsOn(ymd(d)).filter(e=>!e.allDay)),skey=e=>[e.title,e.start,e.end,colOf(e)].join('|'),hid=days.map(()=>new Set()),
+  clash=(i,e)=>tm[i].some(o=>skey(o)!==skey(e)&&toMin(o.start)<toMin(e.end)&&toMin(o.end)>toMin(e.start));
+ const seen=new Set();tm.forEach((evs,i)=>evs.forEach(e=>{const k=skey(e);if(seen.has(k))return;seen.add(k);
+  const ok=days.map((_,j)=>{const f=tm[j].find(x=>skey(x)===k);return f&&!clash(j,f)?f:null});
+  for(let a=0;a<ok.length;){if(!ok[a]){a++;continue}let b=a;while(b+1<ok.length&&ok[b+1])b++;
+   if(b>a){const f=ok[a];for(let j=a;j<=b;j++)hid[j].add(ok[j].id);const top=toMin(f.start)*PX/60+1,hg=Math.max((toMin(f.end)-toMin(f.start))*PX/60-2,20);
+    spans+=`<div class="wk-span" style="grid-column:${a+2} / span ${b-a+1}"><button class="ev k spanev" style="--k:${colOf(f)};--kt:${kt(colOf(f))};top:${top}px;height:${hg}px" data-ev="${esc(f.id)}" data-date="${ymd(days[a])}" aria-label="${esc(evLabel(f,ymd(days[a]))+', cada día hasta el '+longDate(days[b]))}"><b>${esc(f.title)}</b><small class="num">${f.start} – ${f.end}</small></button></div>`}
+   a=b+1}}));
  for(let h=1;h<24;h++)gut+=`<span style="top:${h*PX}px">${h}:00</span>`;
- for(const d of days){const ds=ymd(d),evs=eventsOn(ds);
+ for(const[di,d]of days.entries()){const ds=ymd(d),evs=eventsOn(ds);
   head+=`<button class="wk-h ${ds===td?'is-today':''}" data-goto="${ds}" aria-label="${longDate(d)}${ds===td?', hoy':''}. Abrir el día" ${ds===td?'aria-current="date"':''}><span aria-hidden="true">${d3?`<span>${DS[wd(d)]}</span>`:`<span class="only-wide">${DS[wd(d)]}</span><span class="only-narrow">${LET[wd(d)]}</span>`}</span><b class="num" aria-hidden="true">${d.getDate()}</b></button>`;
   ad+=`<div class="wk-ad">${evs.filter(e=>e.allDay).map(e=>chipHTML(e,ds)).join('')}</div>`;
-  let inner=layout(evs.filter(e=>!e.allDay)).map(it=>{const e=it.e,hg=Math.max((it.en-it.s)*PX/60-2,20);
+  let inner=layout(evs.filter(e=>!e.allDay&&!hid[di].has(e.id))).map(it=>{const e=it.e,hg=Math.max((it.en-it.s)*PX/60-2,20);
    return `<button class="ev k" style="--k:${colOf(e)};--kt:${kt(colOf(e))};top:${it.s*PX/60+1}px;height:${hg}px;left:calc(${it.col*100/it.n}% + 2px);width:calc(${100/it.n}% - 4px)" data-ev="${esc(e.id)}" data-date="${ds}" aria-label="${esc(evLabel(e,ds))}"><b>${esc(e.title)}</b>${hg>=40?`<small class="num">${e.start} – ${e.end}</small>`:''}</button>`}).join('');
   if(ds===td)inner+=`<div class="now" style="top:${nowMin()*PX/60}px" aria-hidden="true"></div>`;
   cols+=`<div class="wk-col ${wd(d)>=5?'we':''}" data-date="${ds}" role="group" aria-label="${longDate(d)}, ${evs.length?evs.length+(evs.length===1?' evento':' eventos'):'sin eventos'}">${inner}</div>`}
- return `<div class="wk ${d3?'d3':''}" style="--n:${days.length};--px:${PX}px"><div class="wk-top"><div class="wk-row">${head}</div><div class="wk-row">${ad}</div></div><div class="wk-row wk-body"><div class="wk-gut num" aria-hidden="true">${gut}</div>${cols}</div></div>`;
+ return `<div class="wk ${d3?'d3':''}" style="--n:${days.length};--px:${PX}px"><div class="wk-top"><div class="wk-row">${head}</div><div class="wk-row">${ad}</div></div><div class="wk-row wk-body"><div class="wk-gut num" aria-hidden="true">${gut}</div>${cols}${spans}</div></div>`;
 }
 function monthHTML(){
  const y=cursor.getFullYear(),m=cursor.getMonth(),first=new Date(y,m,1),gs=startOfWeek(first),weeks=Math.ceil((wd(first)+new Date(y,m+1,0).getDate())/7),td=ymd(todayD()),sel=ymd(cursor);let g='';

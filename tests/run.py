@@ -287,6 +287,21 @@ async def t_semana_cristal_eventos_dentro_de_su_columna(b):
     d = fx([ev('1', 'A', '2026-12-09', '10:00', '12:00'), ev('2', 'B', '2026-12-09', '11:00', '13:00')], {'style': 'glass'}); p = await new_page(b, d)
     r = await p.evaluate("(()=>{const c=document.querySelector('.wk-col[data-date=\"2026-12-09\"]').getBoundingClientRect();return [...document.querySelectorAll('.wk-col[data-date=\"2026-12-09\"] .ev')].every(e=>{const x=e.getBoundingClientRect();return x.left>=c.left-1&&x.right<=c.right+1})})()"); ok(r, 'eventos fuera de la columna')
 
+@test
+async def t_actividad_seguida_una_sola_tira(b):
+    d = fx([ev(str(i), 'Comida', f'2026-12-{7+i:02d}', '13:00', '15:00') for i in range(5)]); p = await new_page(b, d)
+    eq(await p.eval_on_selector_all('.wk-span .ev', 'e=>e.length'), 1, 'una tira'); eq(await p.eval_on_selector_all('.wk-col .ev', 'e=>e.length'), 0, 'sin tarjetas sueltas')
+    w = await p.evaluate("(()=>{const s=document.querySelector('.wk-span .ev').getBoundingClientRect(),c=document.querySelector('.wk-col').getBoundingClientRect();return s.width/c.width})()"); ok(4.5 < w < 5.2, f'ancho en columnas: {w}')
+    await p.click('.wk-span .ev'); await p.wait_for_selector('.dt-hero'); ok('Comida' in await p.inner_text('.dt-hero'), 'detalle')
+@test
+async def t_tira_se_parte_si_choca_otro_evento(b):
+    d = fx([ev(str(i), 'Comida', f'2026-12-{7+i:02d}', '13:00', '15:00') for i in range(5)] + [ev('x', 'Médico', '2026-12-09', '14:00', '15:00')]); p = await new_page(b, d)
+    eq(await p.eval_on_selector_all('.wk-span .ev', 'e=>e.length'), 2, 'dos tiras'); eq(await p.eval_on_selector_all('.wk-col .ev', 'e=>e.map(x=>x.textContent.slice(0,6))'), ['Comida', 'Médico'], 'el día con choque queda suelto')
+@test
+async def t_dos_dias_seguidos_tambien_tira_pero_uno_solo_no(b):
+    d = fx([ev('1', 'Yoga', '2026-12-07', '18:00', '19:00'), ev('2', 'Yoga', '2026-12-08', '18:00', '19:00'), ev('3', 'Solo', '2026-12-10', '18:00', '19:00')]); p = await new_page(b, d)
+    eq(await p.eval_on_selector_all('.wk-span .ev', 'e=>e.length'), 1, 'tira de 2'); eq(await p.eval_on_selector_all('.wk-col .ev', 'e=>e.length'), 1, 'suelto')
+
 # ---------- Ubicación ----------
 @test
 async def t_ubicacion_autorrelleno_al_pulsar(b):

@@ -32,8 +32,3 @@ Los datos se guardan en tu navegador (localStorage). Haz una copia de vez en cua
 **Settings → Pages → Branch: main → / (root) → Save**. En unos minutos estará en `https://TU-USUARIO.github.io/agenda/`.
 
 
-## Accesibilidad
-
-- Vista **Semana** completa: lista por días (cómoda en móvil) o rejilla de 7 columnas.
-- Ajustes: texto grande / muy grande, contraste alto, reducir animaciones, atajos de teclado (C, T, J/K, D/W/M, /).
-- Objetivos táctiles de al menos 44 px, foco visible, navegación por teclado, diálogos de confirmación y compatibilidad con lectores de pantalla.

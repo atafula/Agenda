@@ -38,7 +38,6 @@ svg.i{flex:none;display:block}:focus-visible{outline:3px solid var(--focus);outl
 
 </head>
 <body>
-<a class="skip" href="#view" id="skip">Saltar al contenido</a>
 <style>
 .app{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "main" "tabs"}
 .top{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left))}
@@ -497,10 +496,7 @@ function renderResults(q){const n=norm(q).trim(),td=ymd(todayD());
 const swRow=(k,t,sub,on)=>`<div class="set-row"><span class="grow">${t}<small>${sub}</small></span><input type="checkbox" class="sw" role="switch" data-pref="${k}" ${on?'checked':''} aria-label="${t}"></div>`;
 function openSettings(){const s=db.settings,hasS=db.events.some(e=>e.sample);
  openSheet(`${bar('Ajustes','stLbl')}<div class="sh-body">
- <section class="set-sec" aria-labelledby="h1a"><h3 id="h1a">Accesibilidad</h3><div class="set-card">
-  <div class="set-row" style="flex-direction:column;align-items:stretch;gap:8px"><span class="grow">Tamaño del texto</span><div class="seg" role="group" aria-label="Tamaño del texto">${SCALES.map(([v,l])=>`<button type="button" data-action="scale" data-v="${v}" aria-pressed="${s.fontScale===v}">${l}</button>`).join('')}</div></div>
-  ${swRow('contrast','Contraste alto','Colores más marcados y bordes en los eventos',s.contrast)}${swRow('motion','Reducir animaciones','Sin transiciones ni movimiento',s.motion)}<div class="set-row only-narrow"><span class="grow">Semana en lista<small>Los días uno debajo de otro, más fácil de leer</small></span><input type="checkbox" class="sw" role="switch" data-wm ${s.weekMode==='list'?'checked':''} aria-label="Semana en lista"></div>${swRow('keys','Atajos de teclado','Teclas sueltas para moverte por la agenda',s.keys)}
- </div>${s.keys?`<dl class="keys"><dt><kbd>C</kbd></dt><dd>Nuevo evento</dd><dt><kbd>T</kbd></dt><dd>Ir a hoy</dd><dt><kbd>K</kbd> <kbd>J</kbd></dt><dd>Anterior / siguiente</dd><dt><kbd>D</kbd> <kbd>W</kbd> <kbd>M</kbd></dt><dd>Día / semana / mes</dd><dt><kbd>/</kbd></dt><dd>Buscar</dd></dl>`:''}</section>
+ 
  <section class="set-sec" aria-labelledby="h2a"><h3 id="h2a">Calendarios</h3><div class="set-card">${db.cals.map(c=>`<div class="set-row"><input type="color" value="${c.color}" data-calcolor="${esc(c.id)}" aria-label="Color de ${esc(c.name)}"><input class="name" value="${esc(c.name)}" data-calname="${esc(c.id)}" aria-label="Nombre del calendario" maxlength="60"><input type="checkbox" class="sw" role="switch" data-calvis="${esc(c.id)}" ${c.visible?'checked':''} aria-label="Mostrar ${esc(c.name)}"></div>`).join('')}<button class="set-btn" data-action="addcal">${ic('plus')}Añadir calendario</button></div></section>
  <section class="set-sec" aria-labelledby="h3a"><h3 id="h3a">Apariencia</h3><div class="seg" role="group" aria-label="Tema">${[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([k,v])=>`<button type="button" data-action="theme" data-v="${k}" aria-pressed="${s.theme===k}">${v}</button>`).join('')}</div></section>
  <section class="set-sec" aria-labelledby="h4a"><h3 id="h4a">Tus datos</h3><div class="set-card">${dl?`<button class="set-btn" data-action="export">${ic('download')}Descargar copia (JSON)</button>`:''}<button class="set-btn" data-action="copy">${ic('copy')}Copiar copia al portapapeles</button><button class="set-btn" data-action="import">${ic('upload')}Importar copia</button>${hasS?`<button class="set-btn" data-action="clearsample">${ic('trash')}Quitar eventos de ejemplo</button>`:''}<button class="set-btn red" data-action="clearall">${ic('trash')}Borrar todos los datos</button></div>
@@ -515,7 +511,7 @@ $('#todayBtn').onclick=()=>{setCursor(todayD());needScroll=true;render(true)};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{setView(b.dataset.view);if(!isWide())drawer(false)});
 $('#viewSel').onchange=e=>setView(e.target.value);$('#menuBtn').onclick=()=>{if(isWide()){const h=$('#app').classList.toggle('nosb');$('#menuBtn').setAttribute('aria-expanded',!h)}else drawer(!$('#drawer').classList.contains('open'))};$('#drawerSettings').onclick=()=>{drawer(false);openSettings()};$('#dscrim').onclick=()=>drawer(false);$('#settingsBtn').onclick=openSettings;$('#searchBtn').onclick=openSearch;
 $('#fab').onclick=()=>openForm();$('#newBtn').onclick=()=>openForm();
-$('#skip').onclick=e=>{e.preventDefault();$('#view').focus()};
+
 $('#miniPrev').onclick=()=>{miniMonth=new Date(miniMonth.getFullYear(),miniMonth.getMonth()-1,1);renderSide()};
 $('#miniNext').onclick=()=>{miniMonth=new Date(miniMonth.getFullYear(),miniMonth.getMonth()+1,1);renderSide()};
 $('#mini').onclick=ev=>{const g=ev.target.closest('[data-goto]');if(g){setCursor(parse(g.dataset.goto));needScroll=true;render(true)}};

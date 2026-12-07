@@ -223,16 +223,16 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:0 6px;border-
 <div class="app" id="app">
  <header class="top">
   <button class="ib" id="menuBtn" aria-label="Menú" aria-expanded="false"><span class="i-menu" data-ic="menu"></span><span class="i-dots" data-ic="more"></span></button>
-  <div class="brand only-wide"><span class="logo" data-ic="cal" data-s="28"></span>Calendario</div>
+  <div class="brand only-wide"><img class="logo" src="icon.svg" alt="" width="36" height="36">Calendario</div>
   <button class="today" id="todayBtn" aria-label="Ir a hoy"><span class="only-wide">Hoy</span><span class="tdbox only-narrow num" id="tdNum" aria-hidden="true"></span></button>
   <div class="nav"><button class="ib" id="prev" aria-label="Anterior" data-ic="chevL"></button><button class="ib" id="next" aria-label="Siguiente" data-ic="chevR"></button></div>
   <div class="tl"><h1 id="title"><span id="tm"></span><span id="ty"></span></h1><span class="sub num" id="sub"></span></div>
   <div class="tr"><button class="gnew" id="newTop"><span data-ic="plus" data-s="18"></span>Nuevo</button><button class="ib" id="searchBtn" aria-label="Buscar eventos" data-ic="search"></button><button class="ib only-wide" id="settingsBtn" aria-label="Ajustes" data-ic="settings"></button>
-   <select class="vsel" id="viewSel" aria-label="Vista"><option value="agenda">Día</option><option value="week">Semana</option><option value="month">Mes</option></select></div>
+   <select class="vsel" id="viewSel" aria-label="Vista"><option value="agenda">Día</option><option value="days3">3 días</option><option value="week">Semana</option><option value="month">Mes</option></select></div>
  </header>
  <aside class="side" id="drawer" aria-label="Menú lateral">
-  <div class="dbrand only-narrow"><span class="logo" data-ic="cal" data-s="30"></span>Calendario</div>
-  <nav class="dnav only-narrow" aria-label="Vistas"><button data-view="agenda"><span data-ic="cal" data-s="24"></span>Día</button><button data-view="week"><span data-ic="cols" data-s="24"></span>Semana</button><button data-view="month"><span data-ic="grid" data-s="24"></span>Mes</button></nav>
+  <div class="dbrand only-narrow"><img class="logo" src="icon.svg" alt="" width="36" height="36">Calendario</div>
+  <nav class="dnav only-narrow" aria-label="Vistas"><button data-view="agenda"><span data-ic="cal" data-s="24"></span>Día</button><button data-view="days3"><span class="d3" aria-hidden="true">3</span>3 días</button><button data-view="week"><span data-ic="cols" data-s="24"></span>Semana</button><button data-view="month"><span data-ic="grid" data-s="24"></span>Mes</button></nav>
   <div class="dhr only-narrow"></div>
   <button class="newbtn only-wide" id="newBtn"><span data-ic="plus" data-s="28"></span>Crear</button>
   <section class="only-wide" aria-label="Minicalendario"><div class="mini-h"><b id="miniTitle" aria-live="polite"></b><div style="display:flex"><button class="ib" id="miniPrev" aria-label="Mes anterior en el minicalendario" data-ic="chevL" data-s="16"></button><button class="ib" id="miniNext" aria-label="Mes siguiente en el minicalendario" data-ic="chevR" data-s="16"></button></div></div><div class="mini" id="mini"></div></section>
@@ -240,7 +240,7 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:0 6px;border-
   <div class="sync" id="sync" role="status"><i></i><span>Guardado en este navegador</span></div>
  </aside>
  <main class="main" aria-label="Calendario"><div class="view" id="view" tabindex="-1"></div></main>
- <nav class="gnav" id="gnav" aria-label="Vistas"><button data-view="agenda" aria-label="Día"><span data-ic="list" data-s="22"></span></button><button data-view="week" aria-label="Semana"><span data-ic="cols" data-s="22"></span></button><button data-view="month" aria-label="Mes"><span data-ic="grid" data-s="22"></span></button></nav>
+ <nav class="gnav" id="gnav" aria-label="Vistas"><button data-view="agenda" aria-label="Día"><span data-ic="list" data-s="22"></span></button><button data-view="days3" aria-label="3 días"><span class="d3" aria-hidden="true">3</span></button><button data-view="week" aria-label="Semana"><span data-ic="cols" data-s="22"></span></button><button data-view="month" aria-label="Mes"><span data-ic="grid" data-s="22"></span></button></nav>
 </div>
 <button class="fab" id="fab" aria-label="Nuevo evento" data-ic="plus" data-s="28"></button>
 <div class="scrim dscrim" id="dscrim" hidden></div>
@@ -544,6 +544,41 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:0 6px;border-
 :root[data-style=glass] .gstrip b{font-size:1.1875rem;font-weight:800}
 :root[data-style=glass] .gstrip span{font-weight:700}
 </style>
+<style>
+.d3{display:inline-grid;place-items:center;width:22px;height:22px;border:2px solid currentColor;border-radius:7px;font-size:.8125rem;font-weight:800;line-height:1}
+.wk.d3{min-width:0;width:100%}.wk.d3>*{width:100%;box-sizing:border-box}.wk.d3 .wk-h b{width:48px;height:48px}
+/* Cristal: semana y 3 días más cuidadas */
+:root[data-style=glass] .wk-top{background:rgba(240,247,255,.72);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border-radius:0 0 26px 26px;padding:2px 6px 6px;z-index:20}
+:root[data-style=glass] .wk-h{background:rgba(255,255,255,.55);border-radius:26px;margin:4px 3px 4px;padding:9px 0 8px}
+:root[data-style=glass] .wk-h span{font-weight:700;color:var(--ink2)}
+:root[data-style=glass] .wk-h b{font-weight:800;font-size:1.375rem;width:40px;height:40px}
+:root[data-style=glass] .wk-h.is-today{background:#fff;box-shadow:0 8px 20px rgba(40,90,170,.18),inset 0 0 0 2px var(--accent)}
+:root[data-style=glass] .wk-ad .chip{border-radius:14px;padding:2px 10px;background:rgba(255,255,255,.85);color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--k)}
+:root[data-style=glass] .wk-body{margin-top:8px}
+:root[data-style=glass] .wk-col{border-left:0;margin:0 3px;border-radius:20px;background-color:rgba(255,255,255,.28);background-image:repeating-linear-gradient(to bottom,rgba(40,90,170,.08) 0,rgba(40,90,170,.08) 1px,transparent 1px,transparent var(--px))}
+:root[data-style=glass] .wk-col.we{background-color:rgba(255,255,255,.18)}
+:root[data-style=glass] .wk-gut span{font-weight:700;color:var(--ink);opacity:.75;font-size:.75rem}
+:root[data-style=glass] .ev{background:linear-gradient(150deg,color-mix(in srgb,var(--k) 20%,#fff 80%),color-mix(in srgb,var(--k) 34%,#fff 66%));color:var(--ink);border-radius:16px;padding:6px 8px 6px 12px;backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.7),inset 4px 0 0 var(--k),0 10px 22px rgba(40,90,170,.18)}
+:root[data-style=glass] .ev b{font-weight:800;font-size:.8125rem;line-height:1.2}
+:root[data-style=glass] .ev small{color:var(--ink2);font-weight:600;font-size:.6875rem}
+:root[data-style=glass] .now{z-index:15;height:3px;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 0 10px rgba(229,72,77,.5)}
+:root[data-style=glass] .now::before{width:12px;height:12px;left:-6px;top:-4.5px;box-shadow:0 0 0 2px #fff}
+@media(max-width:959px){:root[data-style=glass] .wk:not(.d3) .ev{padding:4px 4px 4px 9px;border-radius:12px}:root[data-style=glass] .wk:not(.d3) .ev b{font-size:.6875rem;word-break:break-word;hyphens:auto}:root[data-style=glass] .wk:not(.d3) .wk-h{border-radius:20px;margin:3px 1px}:root[data-style=glass] .wk:not(.d3) .wk-h b{width:34px;height:34px;font-size:1.0625rem}:root[data-style=glass] .wk:not(.d3) .wk-col{margin:0 1px;border-radius:14px}}
+:root[data-style=glass] .gnav button .d3{border-color:currentColor}
+</style>
+<style>
+img.logo{border-radius:10px;display:block;box-shadow:0 2px 8px rgba(123,97,255,.35)}
+:root[data-style=glass] .ev{border-radius:22px;padding:7px 10px 7px 22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.7),0 12px 26px rgba(40,90,170,.2)}
+:root[data-style=glass] .ev:hover{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.9),0 18px 34px rgba(40,90,170,.28)}
+:root[data-style=glass] .ev::before{content:"";position:absolute;left:9px;top:9px;bottom:9px;width:4px;border-radius:3px;background:var(--k);box-shadow:0 0 10px color-mix(in srgb,var(--k) 55%,transparent)}
+@media(max-width:959px){:root[data-style=glass] .wk:not(.d3) .ev{border-radius:16px;padding:4px 4px 4px 14px}:root[data-style=glass] .wk:not(.d3) .ev::before{left:6px;top:6px;bottom:6px;width:3px}}
+</style>
+<style>
+:root[data-style=glass] .ghost{--k:#4285F4;background:linear-gradient(150deg,color-mix(in srgb,var(--k) 20%,#fff 80%),color-mix(in srgb,var(--k) 34%,#fff 66%));color:var(--ink);border-radius:22px;padding:7px 10px 7px 22px;font-weight:800;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.7),0 12px 26px rgba(40,90,170,.2)}
+:root[data-style=glass] .ghost::before{content:"";position:absolute;left:9px;top:9px;bottom:9px;width:4px;border-radius:3px;background:var(--k);box-shadow:0 0 10px color-mix(in srgb,var(--k) 55%,transparent)}
+:root[data-style=glass] .gcol .ghost{border-radius:30px;padding-left:28px;left:0;right:0}
+:root[data-style=glass] .gcol .ghost::before{left:14px}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -606,7 +641,7 @@ function load(){try{const v=sanitize(JSON.parse(localStorage.getItem(KEY)));if(v
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
 let db=load(),view=null,cursor=todayD(),miniMonth=new Date(cursor.getFullYear(),cursor.getMonth(),1),needScroll=true;
 try{view=localStorage.getItem(VKEY)}catch(e){}
-if(!['agenda','week','month'].includes(view))view=(db.settings.style==='glass'&&!isWide())?'agenda':'week';
+if(!['agenda','days3','week','month'].includes(view))view=(db.settings.style==='glass'&&!isWide())?'agenda':'week';
 saveLocal();
 
 /* --- Nube: un documento privado por persona (solo en Claude); en GitHub Pages se ignora --- */
@@ -664,7 +699,8 @@ function applyPrefs(){const s=db.settings,r=document.documentElement;
 let liveT;function announce(m){const l=$('#live');clearTimeout(liveT);l.textContent='';liveT=setTimeout(()=>{l.textContent=m},60)}
 
 const weekRange=d=>{const a=startOfWeek(d),b=addDays(a,6);return a.getDate()+(a.getMonth()!==b.getMonth()?' de '+MONTHS[a.getMonth()]:'')+' al '+b.getDate()+' de '+MONTHS[b.getMonth()]};
-const pageName=()=>view==='week'?'Semana del '+weekRange(cursor):view==='month'?cap(MONTHS[cursor.getMonth()])+' de '+cursor.getFullYear():longDate(cursor);
+const d3Range=d=>{const b=addDays(d,2);return d.getDate()+(d.getMonth()!==b.getMonth()?' de '+MONTHS[d.getMonth()]:'')+' al '+b.getDate()+' de '+MONTHS[b.getMonth()]};
+const pageName=()=>view==='days3'?'Del '+d3Range(cursor):view==='week'?'Semana del '+weekRange(cursor):view==='month'?cap(MONTHS[cursor.getMonth()])+' de '+cursor.getFullYear():longDate(cursor);
 let quiet=false,enT;function enter(){const v=$('#view');v.classList.add('enter');clearTimeout(enT);enT=setTimeout(()=>v.classList.remove('enter'),800)}
 function render(say){if(say&&!quiet)enter();renderHeader();renderSide();renderView();document.title=pageName()+' · Agenda';if(say)announce(pageName())}
 function renderHeader(){
@@ -681,8 +717,8 @@ function renderSide(){
  for(let i=0;i<42;i++){const d=addDays(gs,i),ds=ymd(d);h+=`<button data-goto="${ds}" class="${d.getMonth()!==m?'out':''} ${ds===td?'is-today':''} ${ds===sel?'is-sel':''}" aria-label="${longDate(d)}${ds===td?', hoy':''}" ${ds===sel?'aria-pressed="true"':'aria-pressed="false"'}><span class="num">${d.getDate()}</span></button>`}
  $('#mini').innerHTML=h;
 }
-function renderView(){const v=$('#view'),x=v.scrollLeft;v.innerHTML=view==='week'?weekHTML():view==='month'?monthHTML():agendaHTML();
- if(needScroll){needScroll=false;v.scrollLeft=0;if(view==='week'&&gridMode()){const has=weekDays().some(d=>ymd(d)===ymd(todayD()));v.scrollTop=Math.max(0,(has?nowMin()/60-2:7.5)*PX)}else if(view==='agenda'&&db.settings.style==='glass'){v.scrollTop=Math.max(0,(ymd(cursor)===ymd(todayD())?nowMin()/60-1.5:7)*PXD)}else v.scrollTop=0}else v.scrollLeft=x}
+function renderView(){const v=$('#view'),x=v.scrollLeft;v.innerHTML=view==='days3'?weekGrid():view==='week'?weekHTML():view==='month'?monthHTML():agendaHTML();
+ if(needScroll){needScroll=false;v.scrollLeft=0;if(view==='days3'||(view==='week'&&gridMode())){const has=(view==='days3'?[0,1,2].map(i=>addDays(cursor,i)):weekDays()).some(d=>ymd(d)===ymd(todayD()));v.scrollTop=Math.max(0,(has?nowMin()/60-2:7.5)*PX)}else if(view==='agenda'&&db.settings.style==='glass'){v.scrollTop=Math.max(0,(ymd(cursor)===ymd(todayD())?nowMin()/60-1.5:7)*PXD)}else v.scrollTop=0}else v.scrollLeft=x}
 
 const gridMode=()=>isWide()||db.settings.weekMode==='grid';
 const evLabel=(e,ds)=>`${e.title}, ${longDate(parse(ds))}, ${e.allDay?'todo el día':'de '+e.start+' a '+e.end}${e.location?', '+e.location:''}`;
@@ -730,16 +766,16 @@ const weekDays=()=>{const s=startOfWeek(cursor);return Array.from({length:7},(_,
 const wmodeBar=()=>`<div class="wm only-narrow"><div class="seg" role="group" aria-label="Forma de ver la semana"><button data-wmode="list" aria-pressed="${db.settings.weekMode==='list'}">Lista por días</button><button data-wmode="grid" aria-pressed="${db.settings.weekMode==='grid'}">Rejilla</button></div></div>`;
 function weekHTML(){return gridMode()?weekGrid():`<div class="ag">${weekDays().map(dayBlock).join('')}</div>`}
 function weekGrid(){
- const days=weekDays(),td=ymd(todayD());let head='<div></div>',ad='<div class="wk-allg">todo el día</div>',cols='',gut='';
+ const d3=view==='days3',days=d3?[0,1,2].map(i=>addDays(cursor,i)):weekDays(),td=ymd(todayD());let head='<div></div>',ad='<div class="wk-allg">todo el día</div>',cols='',gut='';
  for(let h=1;h<24;h++)gut+=`<span style="top:${h*PX}px">${h}:00</span>`;
  for(const d of days){const ds=ymd(d),evs=eventsOn(ds);
-  head+=`<button class="wk-h ${ds===td?'is-today':''}" data-goto="${ds}" aria-label="${longDate(d)}${ds===td?', hoy':''}. Abrir el día" ${ds===td?'aria-current="date"':''}><span aria-hidden="true"><span class="only-wide">${DS[wd(d)]}</span><span class="only-narrow">${LET[wd(d)]}</span></span><b class="num" aria-hidden="true">${d.getDate()}</b></button>`;
+  head+=`<button class="wk-h ${ds===td?'is-today':''}" data-goto="${ds}" aria-label="${longDate(d)}${ds===td?', hoy':''}. Abrir el día" ${ds===td?'aria-current="date"':''}><span aria-hidden="true">${d3?`<span>${DS[wd(d)]}</span>`:`<span class="only-wide">${DS[wd(d)]}</span><span class="only-narrow">${LET[wd(d)]}</span>`}</span><b class="num" aria-hidden="true">${d.getDate()}</b></button>`;
   ad+=`<div class="wk-ad">${evs.filter(e=>e.allDay).map(e=>chipHTML(e,ds)).join('')}</div>`;
   let inner=layout(evs.filter(e=>!e.allDay)).map(it=>{const e=it.e,hg=Math.max((it.en-it.s)*PX/60-2,20);
    return `<button class="ev k" style="--k:${colOf(e)};--kt:${kt(colOf(e))};top:${it.s*PX/60+1}px;height:${hg}px;left:calc(${it.col*100/it.n}% + 2px);width:calc(${100/it.n}% - 4px)" data-ev="${esc(e.id)}" data-date="${ds}" aria-label="${esc(evLabel(e,ds))}"><b>${esc(e.title)}</b>${hg>=40?`<small class="num">${e.start} – ${e.end}</small>`:''}</button>`}).join('');
   if(ds===td)inner+=`<div class="now" style="top:${nowMin()*PX/60}px" aria-hidden="true"></div>`;
   cols+=`<div class="wk-col ${wd(d)>=5?'we':''}" data-date="${ds}" role="group" aria-label="${longDate(d)}, ${evs.length?evs.length+(evs.length===1?' evento':' eventos'):'sin eventos'}">${inner}</div>`}
- return `<div class="wk" style="--n:7;--px:${PX}px"><div class="wk-top"><div class="wk-row">${head}</div><div class="wk-row">${ad}</div></div><div class="wk-row wk-body"><div class="wk-gut num" aria-hidden="true">${gut}</div>${cols}</div></div>`;
+ return `<div class="wk ${d3?'d3':''}" style="--n:${days.length};--px:${PX}px"><div class="wk-top"><div class="wk-row">${head}</div><div class="wk-row">${ad}</div></div><div class="wk-row wk-body"><div class="wk-gut num" aria-hidden="true">${gut}</div>${cols}</div></div>`;
 }
 function monthHTML(){
  const y=cursor.getFullYear(),m=cursor.getMonth(),first=new Date(y,m,1),gs=startOfWeek(first),weeks=Math.ceil((wd(first)+new Date(y,m+1,0).getDate())/7),td=ymd(todayD()),sel=ymd(cursor);let g='';
@@ -840,7 +876,7 @@ function importICS(txt,name){
   db.events.push({id:uid(),title,date:a.date,start,end,allDay:all,cal:cal.id,color:cal.color,location:un(e.LOCATION).slice(0,200),notes:un(e.DESCRIPTION).slice(0,2000),repeat:rep});n++}
  return n}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');announce(m);clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
-function shift(dir){if(view==='month'){const n=new Date(cursor.getFullYear(),cursor.getMonth()+dir,1),t=todayD();setCursor(n.getMonth()===t.getMonth()&&n.getFullYear()===t.getFullYear()?t:n)}else setCursor(addDays(cursor,dir*(view==='week'?7:1)));needScroll=true;render(true)}
+function shift(dir){if(view==='month'){const n=new Date(cursor.getFullYear(),cursor.getMonth()+dir,1),t=todayD();setCursor(n.getMonth()===t.getMonth()&&n.getFullYear()===t.getFullYear()?t:n)}else setCursor(addDays(cursor,dir*(view==='week'?7:view==='days3'?3:1)));needScroll=true;render(true)}
 
 /* --- Eventos --- */
 $('#prev').onclick=()=>shift(-1);$('#next').onclick=()=>shift(1);
@@ -893,7 +929,7 @@ v.addEventListener('touchend',()=>{if(!st)return;const s=st;st=null;v.style.over
  const dx=s.dx,vel=Math.abs(dx)/Math.max(Date.now()-s.t,1),go=Math.abs(dx)>W()*.25||(vel>.5&&Math.abs(dx)>40);
  if(!go){v.style.transition=reduce()?'none':'transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s';v.style.transform='';v.style.opacity='';return}
  busy=true;const dir=dx<0?1:-1,out=-dir*W();
- const finish=()=>{const y=v.scrollTop,keep=view==='week'&&gridMode();quiet=true;shift(dir);quiet=false;if(keep)v.scrollTop=y;
+ const finish=()=>{const y=v.scrollTop,keep=(view==='week'&&gridMode())||view==='days3';quiet=true;shift(dir);quiet=false;if(keep)v.scrollTop=y;
   if(reduce()){v.style.transition='none';v.style.transform='';v.style.opacity='';busy=false;return}
   v.style.transition='none';v.style.transform='translateX('+(-out*.4)+'px)';v.style.opacity='0';void v.offsetWidth;
   v.style.transition='transform .26s cubic-bezier(.2,.8,.2,1),opacity .26s';v.style.transform='';v.style.opacity='';setTimeout(()=>{v.style.transition='';busy=false},280)};
@@ -906,7 +942,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(!mp.hidden)return closeMap(false);if($('#drawer').classList.contains('open'))return drawer(false);if(!$('#cf').hidden)return closeAsk(false);return closeSheet()}
  if(!db.settings.keys||e.ctrlKey||e.metaKey||e.altKey||!$('#sheet').hidden||!$('#cf').hidden)return;
  const t=e.target;if(t.closest('input,textarea,select,[contenteditable]'))return;
- const k=e.key.toLowerCase(),map={c:()=>openForm(),t:()=>{setCursor(todayD());needScroll=true;render(true)},j:()=>shift(1),n:()=>shift(1),k:()=>shift(-1),p:()=>shift(-1),d:()=>setView('agenda'),w:()=>setView('week'),m:()=>setView('month'),'/':()=>openSearch()};
+ const k=e.key.toLowerCase(),map={c:()=>openForm(),t:()=>{setCursor(todayD());needScroll=true;render(true)},j:()=>shift(1),n:()=>shift(1),k:()=>shift(-1),p:()=>shift(-1),d:()=>setView('agenda'),'3':()=>setView('days3'),w:()=>setView('week'),m:()=>setView('month'),'/':()=>openSearch()};
  if(map[k]){e.preventDefault();map[k]()}});
 const sheet=$('#sheet');
 sheet.addEventListener('click',ev=>{const t=ev.target;

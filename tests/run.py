@@ -3,7 +3,15 @@ import asyncio, json, sys, os, traceback
 from datetime import datetime
 from playwright.async_api import async_playwright
 
-URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+URL = 'https://agenda.test/index.html'
+MIME = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png'}
+async def serve(route):
+    import mimetypes
+    path = route.request.url.split('agenda.test/', 1)[1].split('?')[0] or 'index.html'
+    f = os.path.join(ROOT, path)
+    if os.path.isfile(f): await route.fulfill(body=open(f, 'rb').read(), content_type=MIME.get(os.path.splitext(f)[1], 'application/octet-stream'))
+    else: await route.fulfill(status=404, body='')
 NOW = datetime(2026, 12, 7, 10, 0)          # lunes 7 de diciembre de 2026, 10:00
 TESTS = []
 CTXS = []
@@ -25,7 +33,7 @@ SEARCH = [{'lat': '42.6', 'lon': '-5.57', 'display_name': 'Catedral de León, Le
 async def new_page(browser, db=None, width=1280, height=800, touch=False, geo=True, clock=True, nofb=True):
     ctx = await browser.new_context(viewport={'width': width, 'height': height}, has_touch=touch, is_mobile=touch,
                                     permissions=['geolocation'] if geo else [], geolocation={'latitude': 42.6, 'longitude': -5.57})
-    CTXS.append(ctx); page = await ctx.new_page(); page.errors = []
+    CTXS.append(ctx); await ctx.route('https://agenda.test/**', serve); page = await ctx.new_page(); page.errors = []
     page.on('pageerror', lambda e: page.errors.append(str(e)))
     page.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and page.errors.append(m.text))
     await page.route('**/fonts.g*/**', lambda r: r.abort())
@@ -199,7 +207,7 @@ async def t_json_invalido_no_rompe(b):
     await p.set_input_files('#importFile', [{'name': 'c.json', 'mimeType': 'application/json', 'buffer': b'{no es json'}]); await p.wait_for_timeout(400); ok('válida' in await toast(p), await toast(p)); eq(len((await stored(p))['events']), 3, 'datos intactos')
 @test
 async def t_datos_corruptos_en_storage(b):
-    ctx = await b.new_context(); CTXS.append(ctx); p = await ctx.new_page(); await p.add_init_script("localStorage.setItem('agenda-personal-v1','{basura')"); await p.route('**/fonts.g*/**', lambda r: r.abort())
+    ctx = await b.new_context(); CTXS.append(ctx); await ctx.route('https://agenda.test/**', serve); p = await ctx.new_page(); await p.add_init_script("localStorage.setItem('agenda-personal-v1','{basura')"); await p.route('**/fonts.g*/**', lambda r: r.abort())
     errs = []; p.on('pageerror', lambda e: errs.append(str(e))); await p.goto(URL); await p.wait_for_timeout(400); eq(errs, [], 'errores'); ok(await p.query_selector('#view .wk'), 'se muestra la app')
 
 # ---------- Ajustes ----------
@@ -257,6 +265,27 @@ async def t_movil_formulario_cabe(b):
 @test
 async def t_gnav_inert_con_hoja_abierta(b):
     p = await new_page(b, BASE, 390, 844, True); await open_form_new(p); ok(await p.evaluate("document.querySelector('#app').inert"), 'app inerte')
+
+@test
+async def t_vista_3_dias(b):
+    p = await new_page(b, BASE); await p.select_option('#viewSel', 'days3'); await p.reload(); await p.wait_for_timeout(500); ok(await p.query_selector('.wk.d3'), 'se recuerda al recargar')
+    eq(await p.eval_on_selector_all('.wk-h b', 'e=>e.map(x=>x.textContent)'), ['7','8','9'], 'tres días'); ok('Del 7 al 9' in await p.title(), await p.title())
+    await p.click('#next'); await p.wait_for_timeout(250); eq(await p.eval_on_selector_all('.wk-h b', 'e=>e.map(x=>x.textContent)'), ['10','11','12'], 'siguiente')
+    await p.click('#prev'); await p.wait_for_timeout(250); eq((await p.eval_on_selector_all('.wk-h b', 'e=>e.map(x=>x.textContent)'))[0], '7', 'anterior')
+@test
+async def t_vista_3_dias_movil_y_crear(b):
+    p = await new_page(b, BASE, 390, 844, True); await p.click('.gnav [data-view=days3]'); await p.wait_for_timeout(400)
+    eq(await p.eval_on_selector_all('.wk-h', 'e=>e.length'), 3, 'columnas'); w = await p.evaluate("[document.documentElement.scrollWidth,innerWidth]"); ok(w[0] <= w[1], str(w))
+    ws = await p.eval_on_selector_all('.wk-col', 'e=>e.map(x=>Math.round(x.getBoundingClientRect().width))'); ok(all(w > 80 for w in ws), str(ws))
+@test
+async def t_vista_3_dias_crear_al_pulsar(b):
+    p = await new_page(b, BASE); await p.select_option('#viewSel', 'days3'); await p.wait_for_timeout(300)
+    col = await p.query_selector('.wk-col[data-date="2026-12-08"]'); bb = await col.bounding_box(); await p.mouse.click(bb['x'] + 30, bb['y'] + 48 * 14 + 5); await p.wait_for_selector('#evForm')
+    eq(await p.input_value('[name=date]'), '2026-12-08', 'fecha')
+@test
+async def t_semana_cristal_eventos_dentro_de_su_columna(b):
+    d = fx([ev('1', 'A', '2026-12-09', '10:00', '12:00'), ev('2', 'B', '2026-12-09', '11:00', '13:00')], {'style': 'glass'}); p = await new_page(b, d)
+    r = await p.evaluate("(()=>{const c=document.querySelector('.wk-col[data-date=\"2026-12-09\"]').getBoundingClientRect();return [...document.querySelectorAll('.wk-col[data-date=\"2026-12-09\"] .ev')].every(e=>{const x=e.getBoundingClientRect();return x.left>=c.left-1&&x.right<=c.right+1})})()"); ok(r, 'eventos fuera de la columna')
 
 # ---------- Ubicación ----------
 @test

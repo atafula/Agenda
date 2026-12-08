@@ -528,9 +528,9 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:0 6px;border-
 :root[data-style=glass] .gtl{isolation:isolate}
 :root[data-style=glass] .gcol{position:relative;z-index:1;background-image:repeating-linear-gradient(to bottom,rgba(40,90,170,.09) 0,rgba(40,90,170,.09) 1px,transparent 1px,transparent var(--pxd))}
 :root[data-style=glass] .g-now{z-index:10}
-:root[data-style=glass] .g-now i{height:3px;top:-1px;left:46px;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 0 12px rgba(229,72,77,.55)}
-:root[data-style=glass] .g-now i::before{width:12px;height:12px;left:-6px;top:-4.5px;box-shadow:0 0 0 2px #fff}
-:root[data-style=glass] .g-now span{box-shadow:0 0 0 2px #fff;font-weight:800;padding:2px 7px}
+:root[data-style=glass] .g-now i{height:3px;top:-1px;left:46px;box-shadow:0 0 10px rgba(229,72,77,.5)}
+:root[data-style=glass] .g-now i::before{width:12px;height:12px;left:-6px;top:-4.5px;box-shadow:0 0 8px rgba(229,72,77,.5)}
+:root[data-style=glass] .g-now span{box-shadow:none;font-weight:800;padding:2px 7px}
 :root[data-style=glass] .gcard{border-radius:30px;background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(214,232,255,.42));backdrop-filter:blur(26px) saturate(1.7);-webkit-backdrop-filter:blur(26px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.7),0 14px 34px rgba(40,90,170,.2)}
 :root[data-style=glass] .gcard:hover{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.9),0 20px 40px rgba(40,90,170,.28)}
 :root[data-style=glass] .gc-ck{width:60px}
@@ -561,8 +561,8 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:0 6px;border-
 :root[data-style=glass] .ev{background:linear-gradient(150deg,color-mix(in srgb,var(--k) 20%,#fff 80%),color-mix(in srgb,var(--k) 34%,#fff 66%));color:var(--ink);border-radius:16px;padding:6px 8px 6px 12px;backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.7),inset 4px 0 0 var(--k),0 10px 22px rgba(40,90,170,.18)}
 :root[data-style=glass] .ev b{font-weight:800;font-size:.8125rem;line-height:1.2}
 :root[data-style=glass] .ev small{color:var(--ink2);font-weight:600;font-size:.6875rem}
-:root[data-style=glass] .now{z-index:15;height:3px;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 0 10px rgba(229,72,77,.5)}
-:root[data-style=glass] .now::before{width:12px;height:12px;left:-6px;top:-4.5px;box-shadow:0 0 0 2px #fff}
+:root[data-style=glass] .now{z-index:15;height:3px;box-shadow:0 0 10px rgba(229,72,77,.5)}
+:root[data-style=glass] .now::before{width:12px;height:12px;left:-6px;top:-4.5px;box-shadow:0 0 8px rgba(229,72,77,.5)}
 @media(max-width:959px){:root[data-style=glass] .wk:not(.d3) .ev{padding:4px 4px 4px 9px;border-radius:12px}:root[data-style=glass] .wk:not(.d3) .ev b{font-size:.6875rem;word-break:break-word;hyphens:auto}:root[data-style=glass] .wk:not(.d3) .wk-h{border-radius:20px;margin:3px 1px}:root[data-style=glass] .wk:not(.d3) .wk-h b{width:34px;height:34px;font-size:1.0625rem}:root[data-style=glass] .wk:not(.d3) .wk-col{margin:0 1px;border-radius:14px}}
 :root[data-style=glass] .gnav button .d3ic{border-color:currentColor}
 </style>
@@ -831,7 +831,15 @@ const wmodeBar=()=>`<div class="wm only-narrow"><div class="seg" role="group" ar
 function weekHTML(){return gridMode()?weekGrid():`<div class="ag">${weekDays().map(dayBlock).join('')}</div>`}
 function weekGrid(){
  const d3=view==='days3',days=d3?[0,1,2].map(i=>addDays(cursor,i)):weekDays(),td=ymd(todayD());let head='<div></div>',ad='<div class="wk-allg">todo el día</div>',cols='',gut='',spans='';
- const hid=days.map(()=>new Set());
+ /* una misma actividad en días seguidos (p. ej. la comida) se dibuja como una sola tira */
+ const tm=days.map(d=>eventsOn(ymd(d)).filter(e=>!e.allDay)),skey=e=>[e.title,e.start,e.end,colOf(e)].join('|'),hid=days.map(()=>new Set()),
+  clash=(i,e)=>tm[i].some(o=>skey(o)!==skey(e)&&toMin(o.start)<toMin(e.end)&&toMin(o.end)>toMin(e.start));
+ const seen=new Set();tm.forEach((evs,i)=>evs.forEach(e=>{const k=skey(e);if(seen.has(k))return;seen.add(k);
+  const ok=days.map((_,j)=>{const f=tm[j].find(x=>skey(x)===k);return f&&!clash(j,f)?f:null});
+  for(let a=0;a<ok.length;){if(!ok[a]){a++;continue}let b=a;while(b+1<ok.length&&ok[b+1])b++;
+   if(b>a){const f=ok[a];for(let j=a;j<=b;j++)hid[j].add(ok[j].id);const top=toMin(f.start)*PX/60+1,hg=Math.max((toMin(f.end)-toMin(f.start))*PX/60-2,20);
+    spans+=`<div class="wk-span" style="grid-column:${a+2} / span ${b-a+1}"><button class="ev k spanev" style="--k:${colOf(f)};--kt:${kt(colOf(f))};top:${top}px;height:${hg}px" data-ev="${esc(f.id)}" data-date="${ymd(days[a])}" aria-label="${esc(evLabel(f,ymd(days[a]))+', cada día hasta el '+longDate(days[b]))}"><b>${esc(f.title)}</b><small class="num">${f.start} – ${f.end}</small></button></div>`}
+   a=b+1}}));
  for(let h=1;h<24;h++)gut+=`<span style="top:${h*PX}px">${h}:00</span>`;
  for(const[di,d]of days.entries()){const ds=ymd(d),evs=eventsOn(ds);
   head+=`<button class="wk-h ${ds===td?'is-today':''}" data-goto="${ds}" aria-label="${longDate(d)}${ds===td?', hoy':''}. Abrir el día" ${ds===td?'aria-current="date"':''}><span aria-hidden="true">${d3?`<span>${DS[wd(d)]}</span>`:`<span class="only-wide">${DS[wd(d)]}</span><span class="only-narrow">${LET[wd(d)]}</span>`}</span><b class="num" aria-hidden="true">${d.getDate()}</b></button>`;
@@ -923,7 +931,7 @@ function openSettings(tab){if(typeof tab==='string')stTab=tab;const s=db.setting
  <section class="set-sec" aria-labelledby="g2"><h3 id="g2">Teclado</h3><div class="set-card">${swRow('keys','Atajos de teclado','C nuevo · T hoy · J/K moverte · D/W/M vista · / buscar',s.keys)}</div></section>`;
  else if(stTab==='cals')body=`<section class="set-sec" aria-labelledby="c1"><h3 id="c1">Mis calendarios</h3><div class="set-card">${db.cals.map(c=>`<div class="set-row"><input type="color" value="${c.color}" data-calcolor="${esc(c.id)}" aria-label="Color de ${esc(c.name)}"><input class="name" value="${esc(c.name)}" data-calname="${esc(c.id)}" aria-label="Nombre del calendario" maxlength="60"><input type="checkbox" class="sw" role="switch" data-calvis="${esc(c.id)}" ${c.visible?'checked':''} aria-label="Mostrar ${esc(c.name)}">${db.cals.length>1?`<button type="button" class="ib" data-action="delcal" data-id="${esc(c.id)}" aria-label="Eliminar ${esc(c.name)}">${ic('trash')}</button>`:''}</div>`).join('')}<button class="set-btn" data-action="addcal">${ic('plus')}Añadir calendario</button></div></section>`;
  else body=`<section class="set-sec" aria-labelledby="d1"><h3 id="d1">Copia de seguridad</h3><div class="set-card">${dl?`<button class="set-btn" data-action="export">${ic('download')}Descargar copia (JSON)</button>`:''}<button class="set-btn" data-action="copy">${ic('copy')}Copiar copia al portapapeles</button><button class="set-btn" data-action="ics">${ic('upload')}Importar calendario (.ics)</button><button class="set-btn" data-action="import">${ic('upload')}Importar copia</button></div></section>
- <section class="set-sec" aria-labelledby="d2"><h3 id="d2">Limpieza</h3><div class="set-card">${hasS?`<button class="set-btn" data-action="clearsample">${ic('trash')}Quitar eventos de ejemplo</button>`:''}<button class="set-btn red" data-action="clearall">${ic('trash')}Borrar todos los datos</button></div><p class="note">${syncKind?'Tus datos se sincronizan con tu cuenta.':'Tus datos se guardan en este navegador. Descarga una copia de vez en cuando.'}</p><p class="note">Versión 8 dic · 11:00</p></section><input type="file" id="icsFile" accept=".ics,text/calendar" multiple hidden aria-label="Archivo .ics"><input type="file" id="importFile" accept="application/json,.json" hidden aria-label="Archivo de copia">`;
+ <section class="set-sec" aria-labelledby="d2"><h3 id="d2">Limpieza</h3><div class="set-card">${hasS?`<button class="set-btn" data-action="clearsample">${ic('trash')}Quitar eventos de ejemplo</button>`:''}<button class="set-btn red" data-action="clearall">${ic('trash')}Borrar todos los datos</button></div><p class="note">${syncKind?'Tus datos se sincronizan con tu cuenta.':'Tus datos se guardan en este navegador. Descarga una copia de vez en cuando.'}</p><p class="note">Versión 8 dic · 12:30</p></section><input type="file" id="icsFile" accept=".ics,text/calendar" multiple hidden aria-label="Archivo .ics"><input type="file" id="importFile" accept="application/json,.json" hidden aria-label="Archivo de copia">`;
  openSheet(`<div class="pg-bar"><button type="button" class="ib" data-action="close" aria-label="Volver">${ic('chevL',24)}</button><h2 id="stLbl">Ajustes</h2></div><div class="st"><div class="st-nav" role="tablist" aria-label="Secciones de ajustes">${nav}</div><div class="st-panel" id="panel" role="tabpanel" aria-labelledby="tab-${stTab}">${body}</div></div>`,'stLbl',true)}
 
 function importICS(txt,name){

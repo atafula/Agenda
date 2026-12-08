@@ -22,6 +22,7 @@ def ev(id, title, date, start='09:00', end='10:00', **kw):
     d.update(kw); return d
 def fx(events, settings=None):
     return {'cals': [{'id': 'a', 'name': 'Mi', 'color': '#1967D2', 'visible': True}], 'events': events, 'settings': settings or {}, 'updatedAt': 1}
+MERGE = {'merge': True}
 BASE = fx([ev('1', 'Reunión', '2026-12-08', '11:00', '12:00'), ev('2', 'Gimnasio', '2026-12-07', '07:00', '08:00', repeat='weekly'),
            ev('3', 'Festivo', '2026-12-08', '00:00', '23:59', allDay=True)])
 
@@ -289,24 +290,24 @@ async def t_semana_cristal_eventos_dentro_de_su_columna(b):
 
 @test
 async def t_actividad_seguida_una_sola_tira(b):
-    d = fx([ev(str(i), 'Comida', f'2026-12-{7+i:02d}', '13:00', '15:00') for i in range(5)]); p = await new_page(b, d)
+    d = fx([ev(str(i), 'Comida', f'2026-12-{7+i:02d}', '13:00', '15:00') for i in range(5)], MERGE); p = await new_page(b, d)
     eq(await p.eval_on_selector_all('.wk-span .ev', 'e=>e.length'), 1, 'una tira'); eq(await p.eval_on_selector_all('.wk-col .ev', 'e=>e.length'), 0, 'sin tarjetas sueltas')
     w = await p.evaluate("(()=>{const s=document.querySelector('.wk-span .ev').getBoundingClientRect(),c=document.querySelector('.wk-col').getBoundingClientRect();return s.width/c.width})()"); ok(4.5 < w < 5.2, f'ancho en columnas: {w}')
     await p.click('.wk-span .ev'); await p.wait_for_selector('.dt-hero'); ok('Comida' in await p.inner_text('.dt-hero'), 'detalle')
 @test
 async def t_tira_se_parte_si_choca_otro_evento(b):
-    d = fx([ev(str(i), 'Comida', f'2026-12-{7+i:02d}', '13:00', '15:00') for i in range(5)] + [ev('x', 'Médico', '2026-12-09', '14:00', '15:00')]); p = await new_page(b, d)
+    d = fx([ev(str(i), 'Comida', f'2026-12-{7+i:02d}', '13:00', '15:00') for i in range(5)] + [ev('x', 'Médico', '2026-12-09', '14:00', '15:00')], MERGE); p = await new_page(b, d)
     eq(await p.eval_on_selector_all('.wk-span .ev', 'e=>e.length'), 2, 'dos tiras'); eq(await p.eval_on_selector_all('.wk-col .ev', 'e=>e.map(x=>x.textContent.slice(0,6))'), ['Comida', 'Médico'], 'el día con choque queda suelto')
 @test
 async def t_dos_dias_seguidos_tambien_tira_pero_uno_solo_no(b):
-    d = fx([ev('1', 'Yoga', '2026-12-07', '18:00', '19:00'), ev('2', 'Yoga', '2026-12-08', '18:00', '19:00'), ev('3', 'Solo', '2026-12-10', '18:00', '19:00')]); p = await new_page(b, d)
+    d = fx([ev('1', 'Yoga', '2026-12-07', '18:00', '19:00'), ev('2', 'Yoga', '2026-12-08', '18:00', '19:00'), ev('3', 'Solo', '2026-12-10', '18:00', '19:00')], MERGE); p = await new_page(b, d)
     eq(await p.eval_on_selector_all('.wk-span .ev', 'e=>e.length'), 1, 'tira de 2'); eq(await p.eval_on_selector_all('.wk-col .ev', 'e=>e.length'), 1, 'suelto')
 
 @test
 async def t_columnas_alineadas_con_la_cabecera_con_tiras(b):
-    d = fx([ev(str(i), 'Comida', f'2026-12-{7+i:02d}', '13:00', '15:00') for i in range(5)] + [ev('x', 'Otro', '2026-12-12', '10:00', '11:00')])
+    d = fx([ev(str(i), 'Comida', f'2026-12-{7+i:02d}', '13:00', '15:00') for i in range(5)] + [ev('x', 'Otro', '2026-12-12', '10:00', '11:00')], MERGE)
     for st in ['glass', 'classic']:
-        p = await new_page(b, {**d, 'settings': {'style': st}}); r = await p.evaluate("(()=>{const h=[...document.querySelectorAll('.wk-h')].map(e=>Math.round(e.getBoundingClientRect().left)),c=[...document.querySelectorAll('.wk-col')].map(e=>Math.round(e.getBoundingClientRect().left));return [h,c]})()")
+        p = await new_page(b, {**d, 'settings': {'style': st, 'merge': True}}); r = await p.evaluate("(()=>{const h=[...document.querySelectorAll('.wk-h')].map(e=>Math.round(e.getBoundingClientRect().left)),c=[...document.querySelectorAll('.wk-col')].map(e=>Math.round(e.getBoundingClientRect().left));return [h,c]})()")
         ok(len(r[1]) == 7 and all(abs(a - b2) <= 6 for a, b2 in zip(r[0], r[1])), f'{st}: {r}')
         ok(await p.eval_on_selector('.wk-col[data-date="2026-12-12"] .ev', 'e=>e.getBoundingClientRect().left') > r[1][5] - 2, 'evento en su columna')
 
@@ -325,6 +326,13 @@ async def t_movil_semana_sin_palabras_partidas(b):
 async def t_mes_cristal_lista_del_dia_con_tarjetas(b):
     p = await new_page(b, None, 393, 852, True); await p.click('.gnav [data-view=month]'); await p.wait_for_timeout(500)
     bg = await p.evaluate("getComputedStyle(document.querySelector('.ag-card')).backgroundImage"); ok('gradient' in bg, bg)
+
+@test
+async def t_unir_actividades_es_opcional_y_apagado_por_defecto(b):
+    d = fx([ev(str(i), 'Comida', f'2026-12-{7+i:02d}', '13:00', '15:00') for i in range(3)]); p = await new_page(b, d)
+    eq(await p.eval_on_selector_all('.wk-span .ev', 'e=>e.length'), 0, 'apagado'); eq(await p.eval_on_selector_all('.wk-col .ev', 'e=>e.length'), 3, 'tarjetas sueltas')
+    await p.click('#settingsBtn'); await p.click('#tab-general'); await p.check('[data-pref=merge]'); await p.click('[data-action=close]'); await p.wait_for_timeout(500)
+    eq(await p.eval_on_selector_all('.wk-span .ev', 'e=>e.length'), 1, 'encendido'); eq((await stored(p))['settings']['merge'], True, 'guardado')
 
 # ---------- Ubicación ----------
 @test
